@@ -4,7 +4,7 @@
   "serverName": "Pelican 4Ever — Servidor Preview",
   "serverAddress": "",
   "discordUrl": "https://discord.gg/kKxqKGK7b9",
-  "smapiMinVersion": "4.1.0",
+  "smapiMinVersion": "4.1.10",
   "stardewVersion": "1.6.15",
   "mods": [
     {
@@ -58,7 +58,7 @@
       "version": "1.2.1",
       "managed": "external",
       "required": true,
-      "pageUrl": "https://www.nexusmods.com/stardewvalley/mods/9062?tab=files"
+      "pageUrl": "https://www.nexusmods.com/stardewvalley/mods/42968?tab=files"
     }
   ]
 }

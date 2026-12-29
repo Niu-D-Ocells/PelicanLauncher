@@ -26,7 +26,7 @@ StardewModdingAPI --mods-path "<datos_del_launcher>/profiles/<serverId>/Mods"
 
 ## Instalación
 
-1. Instala Stardew Valley 1.6.15 y SMAPI. Descarga el archivo correspondiente desde [Releases](https://github.com/Niu-D-Ocells/PelicanLauncher/releases). No necesitas instalar .NET.
+1. Instala Stardew Valley 1.6.15 y SMAPI 4.1.10 o posterior para el modpack de preview. Descarga el archivo correspondiente desde [Releases](https://github.com/Niu-D-Ocells/PelicanLauncher/releases). No necesitas instalar .NET.
 2. En Windows extrae todo el ZIP y abre `PelicanLauncher.App.exe`. En Linux extrae el tar.gz y ejecuta `./PelicanLauncher.App` dentro de la carpeta. Si el juego no se detecta, selecciona su carpeta.
 3. En el perfil preview pulsa **Actualizar propios**. Descarga los ZIP de terceros desde los enlaces del listado y arrástralos a la ventana. Comprueba las versiones exactas.
 4. Si ya tenías acceso, importa tu `Mods/Pelican4Ever/data/device_key.json` desde los ajustes antes de jugar. No compartas ese archivo.

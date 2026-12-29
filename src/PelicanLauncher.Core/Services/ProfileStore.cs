@@ -5,6 +5,7 @@ namespace PelicanLauncher.Core.Services;
 
 public sealed class ProfileStore
 {
+    public const string PreviewUrl = "https://raw.githubusercontent.com/Niu-D-Ocells/PelicanLauncher/main/manifests/pelican-preview.json";
     public const string DefaultConfigFileName = "launcher-config.json";
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -91,6 +92,12 @@ public sealed class ProfileStore
                 config.ActiveProfileId = config.Profiles[0].Id;
             }
 
+            var preview = config.Profiles.FirstOrDefault(p => p.Id == "pelican-preview");
+            if (preview != null && string.IsNullOrWhiteSpace(preview.ManifestUrl))
+            {
+                preview.ManifestUrl = PreviewUrl;
+                preview.LocalManifestFallbackPath = CreateDefaultPreviewProfile().LocalManifestFallbackPath;
+            }
             return config;
         }
         catch (Exception ex) when (ex is JsonException or IOException)
@@ -133,7 +140,7 @@ public sealed class ProfileStore
     {
         Id = "pelican-preview",
         Name = "Pelican 4Ever — Servidor Preview",
-        ManifestUrl = null,
+        ManifestUrl = PreviewUrl,
         LocalManifestFallbackPath = Path.Combine(AppContext.BaseDirectory, "manifests", "pelican-preview.json"),
         EnabledOptionalModIds = new List<string>()
     };

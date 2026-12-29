@@ -170,7 +170,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task AddProfileAsync()
+    private void AddProfile()
     {
         var name = NewProfileName.Trim();
         var source = NewProfileManifestSource.Trim();
@@ -207,8 +207,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Profiles.Add(profile);
         IsAddProfilePanelOpen = false;
         SelectedProfile = profile;
-        StatusMessage = $"Perfil '{profile.Name}' añadido.";
-        await LoadActiveProfileAsync();
     }
 
     [RelayCommand]
@@ -355,7 +353,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public void ImportZipFiles(IEnumerable<string> zipPaths)
     {
-        if (SelectedProfile == null || _currentManifest == null)
+        if (SelectedProfile == null || _currentManifest == null || IsBusy)
         {
             StatusMessage = "Espera a que se cargue el manifiesto del perfil antes de importar ZIPs.";
             return;
@@ -421,6 +419,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    private int _loadRevision;
+
     private async Task LoadActiveProfileAsync()
     {
         if (SelectedProfile == null)
@@ -428,6 +428,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        var revision = ++_loadRevision;
+        _currentManifest = null;
+        ModRows.Clear();
+        CanLaunch = false;
+        HasAutoUpdatesPending = false;
         _profileStore.EnsureProfileDirectories(SelectedProfile.Id);
 
         try
@@ -437,6 +442,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 _profileStore,
                 ReadEmbeddedPreviewManifest);
 
+            if (revision != _loadRevision) return;
             _currentManifest = loadResult.Manifest;
             ManifestSourceText = $"Origen: {loadResult.SourceDescription}";
             DiscordUrl = _currentManifest.DiscordUrl;
@@ -456,6 +462,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            if (revision != _loadRevision) return;
             _currentManifest = null;
             ModRows.Clear();
             CanLaunch = false;

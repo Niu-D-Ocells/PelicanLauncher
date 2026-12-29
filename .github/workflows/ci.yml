@@ -1,0 +1,36 @@
+name: Desktop
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet test -c Release
+      - run: dotnet publish src/PelicanLauncher.App -c Release -r ${{ matrix.rid }} --self-contained true -o publish/app
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process ./publish/app/PelicanLauncher.App.exe -PassThru
+          try {
+            if (!$p.WaitForInputIdle(30000)) { throw "No responde" }
+            Start-Sleep 5
+            $p.Refresh()
+            if ($p.HasExited -or !$p.MainWindowHandle -or !$p.Responding) { throw "No se abrió la ventana" }
+          } finally { if (!$p.HasExited) { $p.Kill() } }
+      - if: runner.os == 'Linux'
+        run: |
+          status=0
+          xvfb-run -a timeout 10s ./publish/app/PelicanLauncher.App || status=$?
+          test "$status" = 124

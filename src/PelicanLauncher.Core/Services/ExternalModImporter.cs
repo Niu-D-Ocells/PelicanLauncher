@@ -53,7 +53,7 @@ public static class ExternalModImporter
                     Array.Empty<ImportedModItem>());
             }
 
-            var manifestById = manifest.Mods.ToDictionary(
+            var manifestById = manifest.Mods.Where(m => m.Managed == ModManagementKind.External).ToDictionary(
                 m => m.Id,
                 m => m,
                 StringComparer.OrdinalIgnoreCase);
@@ -105,6 +105,13 @@ public static class ExternalModImporter
                     .Where(e => string.Equals(e.UniqueId, mod.UniqueId, StringComparison.OrdinalIgnoreCase))
                     .ToList();
 
+                var folderName = ResolveFolderName(mod, stagingDir);
+                if (folderName is "." or ".." || folderName.StartsWith('.'))
+                    throw new InvalidDataException("Nombre de carpeta no válido.");
+                var targetPath = Path.Combine(profileModsPath, folderName);
+                if (Directory.Exists(targetPath) && !previousCopies.Any(m => m.FolderPath == Path.GetFullPath(targetPath)))
+                    throw new InvalidDataException($"La carpeta {folderName} ya pertenece a otro mod.");
+
                 foreach (var prev in previousCopies)
                 {
                     if (Directory.Exists(prev.FolderPath))
@@ -113,12 +120,6 @@ public static class ExternalModImporter
                     }
                 }
 
-                var folderName = ResolveFolderName(mod, stagingDir);
-                var targetPath = Path.Combine(profileModsPath, folderName);
-                if (Directory.Exists(targetPath))
-                {
-                    Directory.Delete(targetPath, recursive: true);
-                }
 
                 ZipSecurityHelper.CopyDirectory(mod.FolderPath, targetPath);
 

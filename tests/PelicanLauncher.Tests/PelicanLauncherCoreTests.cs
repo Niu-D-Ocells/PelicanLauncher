@@ -16,6 +16,38 @@ public sealed class PelicanLauncherCoreTests : IDisposable
         Directory.CreateDirectory(_tempRoot);
     }
 
+    [Fact]
+    public void Preview_MigratesOldConfigAndRequiresVerifiedDownloads()
+    {
+        var store = new ProfileStore(_tempRoot);
+        var config = store.LoadConfig();
+        config.Profiles.Single().ManifestUrl = null;
+        store.SaveConfig(config);
+        Assert.Equal(ProfileStore.PreviewUrl, store.LoadConfig().Profiles.Single().ManifestUrl);
+        const string json = """{"serverId":"test","mods":[{"id":"Example.Mod","version":"1","managed":"auto","downloadUrl":"https://example.org/mod.zip"}]}""";
+        Assert.Throws<InvalidDataException>(() => ManifestLoader.Parse(json));
+    }
+
+    [Fact]
+    public void ExternalImport_CannotReplaceManagedMod()
+    {
+        var manifest = new ModpackManifest
+        {
+            Mods = [new ModEntry { Id = "Example.Own", Managed = ModManagementKind.Auto }]
+        };
+        var zip = CreateModZip(Path.Combine(_tempRoot, "own.zip"),
+            ("Own/manifest.json", """{"UniqueID":"Example.Own","Version":"1.0.0"}"""));
+        Assert.False(ExternalModImporter.ImportZip(zip, manifest, Path.Combine(_tempRoot, "mods")).Success);
+    }
+
+    [Fact]
+    public async Task CustomProfile_DoesNotLoadEmbeddedPreview()
+    {
+        var custom = new ServerProfileConfig { Id = "custom" };
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            new ManifestLoader().LoadAsync(custom, new ProfileStore(_tempRoot), () => "{}"));
+    }
+
     public void Dispose()
     {
         try

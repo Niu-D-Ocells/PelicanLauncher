@@ -44,6 +44,8 @@ public sealed class ManifestLoader
             {
                 var raw = await _httpClient.GetStringAsync(profile.ManifestUrl, cancellationToken).ConfigureAwait(false);
                 var manifest = Parse(raw);
+                if (profile.ManifestUrl == ProfileStore.PreviewUrl && manifest.ServerId != "pelican-preview")
+                    throw new InvalidDataException("El manifiesto no corresponde al servidor preview.");
                 SaveCache(cachePath, raw);
                 return new ManifestLoadResult(manifest, profile.ManifestUrl, false);
             }
@@ -71,7 +73,7 @@ public sealed class ManifestLoader
             return new ManifestLoadResult(cached, $"caché local ({profile.Id})", true);
         }
 
-        if (embeddedFallbackJsonProvider != null)
+        if (profile.Id == "pelican-preview" && embeddedFallbackJsonProvider != null)
         {
             var embedded = embeddedFallbackJsonProvider();
             if (!string.IsNullOrWhiteSpace(embedded))
@@ -102,6 +104,17 @@ public sealed class ManifestLoader
             throw new InvalidDataException("El manifiesto del modpack no declara 'serverId'.");
         }
 
+        if (manifest.SchemaVersion != 1 || manifest.Mods.Count == 0 ||
+            manifest.Mods.Any(m => m == null || string.IsNullOrWhiteSpace(m.Id) || string.IsNullOrWhiteSpace(m.Version)) ||
+            manifest.Mods.Select(m => m.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() != manifest.Mods.Count)
+            throw new InvalidDataException("Lista de mods no válida o esquema incompatible.");
+
+        foreach (var mod in manifest.Mods.Where(m => m.Managed == ModManagementKind.Auto))
+        {
+            if (!Uri.TryCreate(mod.DownloadUrl, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps ||
+                mod.Sha256 is not { Length: 64 } || !mod.Sha256.All(Uri.IsHexDigit))
+                throw new InvalidDataException($"Se requiere HTTPS y SHA-256 para {mod.Id}.");
+        }
         return manifest;
     }
 

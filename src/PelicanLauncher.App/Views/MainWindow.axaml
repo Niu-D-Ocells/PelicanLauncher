@@ -73,6 +73,7 @@
             </StackPanel>
             <ComboBox ItemsSource="{Binding Profiles}"
                       SelectedItem="{Binding SelectedProfile}"
+                      IsEnabled="{Binding !IsBusy}"
                       MinWidth="240"
                       MaxWidth="320"
                       Margin="0,2,0,0"

@@ -17,6 +17,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly ProprietaryModUpdater _updater;
     private LauncherConfig _config;
     private ModpackManifest? _currentManifest;
+    private bool _profileBlocked;
     private GameInstallationInfo _installation = new(null, null, false, false);
 
     public ObservableCollection<ServerProfileConfig> Profiles { get; } = new();
@@ -257,8 +258,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
 
             UpdateProgress = 100;
-            EvaluateCurrentProfile();
-            StatusMessage = $"Actualizado(s) {updated} mod(s) propio(s).";
+            StatusMessage = updated == 1 ? "Se actualizó un mod propio." : $"Se actualizaron {updated} mods propios.";
         }
         catch (Exception ex)
         {
@@ -267,6 +267,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         finally
         {
             IsBusy = false;
+            EvaluateCurrentProfile();
         }
     }
 
@@ -325,9 +326,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        if (IsBusy || _currentManifest == null) return;
+        EvaluateCurrentProfile();
         if (!CanLaunch)
         {
-            StatusMessage = "Faltan mods obligatorios o alguna versión no coincide con el servidor.";
+            if (!_profileBlocked)
+                StatusMessage = "Faltan mods seleccionados o alguna versión no coincide con el servidor.";
             return;
         }
 
@@ -369,10 +373,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             messages.Add($"{Path.GetFileName(path)}: {result.SummaryMessage}");
         }
 
-        EvaluateCurrentProfile();
         StatusMessage = messages.Count > 0
             ? string.Join(" | ", messages)
             : "No se seleccionaron archivos ZIP.";
+        EvaluateCurrentProfile();
     }
 
     public string? GetFullFingerprintForCopy() => _fullFingerprint;
@@ -455,10 +459,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             ServerAddressDisplay = address;
             HasServerAddress = !string.IsNullOrWhiteSpace(address);
 
-            EvaluateCurrentProfile();
-            StatusMessage = loadResult.IsFromFallbackOrCache
+            StatusMessage = loadResult.IsFromFallbackOrCache || string.IsNullOrEmpty(SelectedProfile.ManifestUrl)
                 ? "Perfil cargado (sin conexión o fuente local)."
                 : "Manifiesto sincronizado con el servidor.";
+            EvaluateCurrentProfile();
         }
         catch (Exception ex)
         {
@@ -520,9 +524,23 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         var modsPath = _profileStore.GetProfileModsPath(SelectedProfile.Id);
-        var installedMods = SmapiManifestScanner.Scan(modsPath);
         var optionalSet = new HashSet<string>(SelectedProfile.EnabledOptionalModIds, StringComparer.OrdinalIgnoreCase);
 
+        try
+        {
+            _profileBlocked = false;
+            OptionalMods.Sync(modsPath, _currentManifest, optionalSet);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            CanLaunch = false;
+            HasAutoUpdatesPending = false;
+            _profileBlocked = true;
+            PlayButtonText = "Revisar perfil";
+            StatusMessage = ex.Message;
+            return;
+        }
+        var installedMods = SmapiManifestScanner.Scan(modsPath);
         var summary = ModpackEvaluator.Evaluate(_currentManifest, installedMods, optionalSet);
 
         ModRows.Clear();
@@ -535,9 +553,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
         CanLaunch = summary.CanLaunch && _installation.IsReady;
         UpdatePlayButtonState();
 
-        SummaryText = summary.CanLaunch
-            ? $"{summary.RequiredReady}/{summary.RequiredTotal} listos"
-            : $"{summary.RequiredReady}/{summary.RequiredTotal} listos";
+        if (summary.UnexpectedMod != null)
+        {
+            _profileBlocked = true;
+            PlayButtonText = "Revisar perfil";
+            StatusMessage = $"Mod ajeno al perfil: {summary.UnexpectedMod}. Retíralo del perfil y pulsa Refrescar.";
+        }
+
+        var selected = summary.Items.Where(item => item.IsOptionalEnabled).ToList();
+        SummaryText = $"{selected.Count(item => item.State == ModInstallState.Ok)}/{selected.Count} listos";
 
         var identity = DeviceIdentityService.ReadIdentity(modsPath);
         ApplyDeviceIdentity(identity);
@@ -595,6 +619,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         _profileStore.SaveConfig(_config);
         EvaluateCurrentProfile();
+        if (isEnabled && HasAutoUpdatesPending && !_profileBlocked)
+            StatusMessage = "Pulsa Actualizar mods para instalar los seleccionados.";
+        else if (!_profileBlocked)
+            StatusMessage = "Preferencias de mods guardadas para este perfil.";
     }
 
     private static string ResolveSeasonalStallUri(int month) => month switch

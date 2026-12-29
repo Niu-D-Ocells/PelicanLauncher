@@ -59,6 +59,30 @@
       "managed": "external",
       "required": true,
       "pageUrl": "https://www.nexusmods.com/stardewvalley/mods/42968?tab=files"
+    },
+    {
+      "id": "Dr4co.CorazonPelican",
+      "name": "Corazón Pelican",
+      "version": "0.3.3",
+      "managed": "auto",
+      "required": false,
+      "downloadUrl": "https://github.com/Niu-D-Ocells/corazon-pelican/releases/download/v0.3.3/corazon-pelican-0.3.3.zip",
+      "sha256": "b2d403c461392e65cb93fb8a83e0c72589299830580fbc3aed9857895f419598",
+      "preservePaths": [
+        "config.json"
+      ]
+    },
+    {
+      "id": "Pelican4Ever.Chat",
+      "name": "Pelican Chat",
+      "version": "0.1.1",
+      "managed": "auto",
+      "required": false,
+      "downloadUrl": "https://github.com/Niu-D-Ocells/Pelican-Chat/releases/download/v0.1.1/PelicanChat.0.1.1.zip",
+      "sha256": "df011d10d24fec576a8a396c6c7c4f5c5db43f33b0053aa4b96880f2e45c7c21",
+      "preservePaths": [
+        "config.json"
+      ]
     }
   ]
 }

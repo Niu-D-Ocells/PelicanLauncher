@@ -34,3 +34,23 @@ jobs:
           status=0
           xvfb-run -a timeout 10s ./publish/app/PelicanLauncher.App || status=$?
           test "$status" = 124
+      - name: Comprobar la sustitución y el reinicio del launcher en Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $root = (Resolve-Path publish/app).Path
+          $stage = Join-Path $root (".pelican-update-" + [guid]::NewGuid().ToString("N"))
+          $copy = Join-Path $stage "PelicanLauncher"
+          Copy-Item $root publish/staged -Recurse
+          New-Item $stage -ItemType Directory | Out-Null
+          Move-Item publish/staged $copy
+          Set-Content "$copy/probe.txt" "new"
+          Set-Content "$root/probe.txt" "old"
+          $parent = Start-Process cmd.exe -ArgumentList "/c exit" -PassThru -Wait
+          $helper = Start-Process "$copy/PelicanLauncher.App.exe" -ArgumentList "--apply-update",$parent.Id -PassThru
+          if (!$helper.WaitForExit(60000)) { throw "No terminó el instalador" }
+          Start-Sleep 4
+          if (Test-Path "$stage/error.log") { throw (Get-Content "$stage/error.log" -Raw) }
+          if ((Get-Content "$root/probe.txt") -ne "new") { throw "No se sustituyó el paquete" }
+          if (Test-Path $stage) { throw "No se confirmó el reinicio" }
+          Get-Process -Name PelicanLauncher.App | Stop-Process

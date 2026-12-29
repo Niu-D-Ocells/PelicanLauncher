@@ -11,8 +11,19 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        SizeChanged += (_, _) => FitLandscape();
+        Drawers.SizeChanged += (_, _) => FitLandscape();
+        Opened += OnLauncherOpened;
+        Closing += (_, args) => args.Cancel = _installing;
+        Closed += (_, _) => _lifetime.Cancel();
         ZipDropZone.AddHandler(DragDrop.DragOverEvent, OnZipDragOver);
         ZipDropZone.AddHandler(DragDrop.DropEvent, OnZipDrop);
+    }
+
+    private void FitLandscape()
+    {
+        Landscape.Height = Math.Clamp(Bounds.Height - Drawers.Bounds.Height - 568, 132, 225);
+        Landscape.IsVisible = Bounds.Height - Drawers.Bounds.Height > 460;
     }
 
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;

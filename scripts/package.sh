@@ -10,6 +10,7 @@ for rid in linux-x64 win-x64; do
   dir="$out/$rid/PelicanLauncher"
   dotnet publish src/PelicanLauncher.App -c Release -r "$rid" --self-contained true -p:DebugType=None -o "$dir"
   cp README.md "$dir/"
+  cp src/PelicanLauncher.App/Assets/Fonts/OFL.txt "$dir/PixelifySans-OFL.txt"
   name="PelicanLauncher.$version.$rid"
   if [[ $rid == win-x64 ]]; then
     (cd "$out/$rid" && zip -qr "$out/$name.zip" PelicanLauncher)

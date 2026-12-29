@@ -85,8 +85,11 @@ public static class ModpackEvaluator
                 matches.Count));
         }
 
-        var canLaunch = requiredReady == requiredTotal &&
-                        items.All(i => !i.Entry.Required || i.State == ModInstallState.Ok);
+        var allowed = items.Where(i => i.IsOptionalEnabled).Select(i => i.Entry.Id)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var extra = installedMods.FirstOrDefault(m => !allowed.Contains(m.UniqueId));
+        var canLaunch = extra == null && requiredReady == requiredTotal &&
+                        items.All(i => !i.IsOptionalEnabled || i.State == ModInstallState.Ok);
 
         return new ProfileEvaluationSummary(
             canLaunch,
@@ -94,6 +97,6 @@ public static class ModpackEvaluator
             requiredReady,
             autoUpdatesPending,
             externalActionsPending,
-            items);
+            items, extra?.UniqueId);
     }
 }

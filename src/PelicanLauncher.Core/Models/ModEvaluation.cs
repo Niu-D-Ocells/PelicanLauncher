@@ -23,4 +23,5 @@ public sealed record ProfileEvaluationSummary(
     int RequiredReady,
     int AutoUpdatesPending,
     int ExternalActionsPending,
-    IReadOnlyList<ModEvaluationResult> Items);
+    IReadOnlyList<ModEvaluationResult> Items,
+    string? UnexpectedMod = null);

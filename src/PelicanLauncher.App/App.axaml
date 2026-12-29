@@ -1,77 +1,70 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="PelicanLauncher.App.App"
-             RequestedThemeVariant="Dark">
+             x:Class="PelicanLauncher.App.App" RequestedThemeVariant="Light">
+  <Application.Resources>
+    <FontFamily x:Key="Pixel">avares://PelicanLauncher.App/Assets/Fonts#Pixelify Sans</FontFamily>
+  </Application.Resources>
   <Application.Styles>
     <FluentTheme />
-
+    <Style Selector="Window">
+      <Setter Property="Foreground" Value="#542D22"/>
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Background" Value="#FFD889"/>
+      <Setter Property="BorderBrush" Value="#703919"/>
+      <Setter Property="Foreground" Value="#542814"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="Padding" Value="12,6"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                  BoxShadow="0 2 0 0 #572A19">
+            <Border BorderThickness="1,2,1,0" BorderBrush="#75FFFFFF" BoxShadow="inset 0 -3 0 0 #39000000">
+              <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+            </Border>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.honey">
+      <Setter Property="Background" Value="#FFB444"/>
+    </Style>
     <Style Selector="Button.play">
-      <Setter Property="Background" Value="#2E7D52" />
-      <Setter Property="Foreground" Value="#FFFFFF" />
-      <Setter Property="BorderBrush" Value="#48BB78" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="FontSize" Value="14" />
-      <Setter Property="CornerRadius" Value="10" />
-      <Setter Property="Padding" Value="26,11" />
+      <Setter Property="Background" Value="#76B33E"/>
+      <Setter Property="Foreground" Value="#FFFDEC"/>
+      <Setter Property="FontFamily" Value="{StaticResource Pixel}"/>
+      <Setter Property="FontSize" Value="21"/>
+      <Setter Property="Padding" Value="22,5"/>
+      <Setter Property="MinWidth" Value="150"/>
     </Style>
-    <Style Selector="Button.play:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#379963" />
-      <Setter Property="BorderBrush" Value="#68D391" />
+    <Style Selector="Button:pointerover"><Setter Property="Background" Value="#FFEBAC"/></Style>
+    <Style Selector="Button.play:pointerover"><Setter Property="Background" Value="#5E982E"/></Style>
+    <Style Selector="Button:pressed"><Setter Property="RenderTransform" Value="translateY(2px)"/></Style>
+    <Style Selector="Button:disabled">
+      <Setter Property="Background" Value="#D2AB73"/>
+      <Setter Property="Foreground" Value="#715037"/>
+      <Setter Property="Cursor" Value="Arrow"/>
     </Style>
-    <Style Selector="Button.play:disabled /template/ ContentPresenter">
-      <Setter Property="Background" Value="#2D2526" />
-      <Setter Property="BorderBrush" Value="#4A3728" />
-      <Setter Property="Foreground" Value="#8E7F72" />
-    </Style>
-
-    <Style Selector="Button.accent">
-      <Setter Property="Background" Value="#B7791F" />
-      <Setter Property="Foreground" Value="#FFFBEB" />
-      <Setter Property="BorderBrush" Value="#D69E2E" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="14,7" />
-    </Style>
-    <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#D69E2E" />
-    </Style>
-    <Style Selector="Button.accent:disabled /template/ ContentPresenter">
-      <Setter Property="Background" Value="#3B2F25" />
-      <Setter Property="BorderBrush" Value="#4A3728" />
-      <Setter Property="Foreground" Value="#8E7F72" />
-    </Style>
-
-    <Style Selector="Button.ghost">
-      <Setter Property="Background" Value="#2D2421" />
-      <Setter Property="Foreground" Value="#F3E8D2" />
-      <Setter Property="BorderBrush" Value="#4A3728" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="11,6" />
-    </Style>
-    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#3B2F2A" />
-      <Setter Property="BorderBrush" Value="#6B5038" />
-    </Style>
-    <Style Selector="Button.ghost:disabled /template/ ContentPresenter">
-      <Setter Property="Background" Value="#231D1B" />
-      <Setter Property="BorderBrush" Value="#3A2D24" />
-      <Setter Property="Foreground" Value="#7A6C60" />
-    </Style>
-
     <Style Selector="Border.card">
-      <Setter Property="Background" Value="#221C1B" />
-      <Setter Property="BorderBrush" Value="#4A3728" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="12" />
-      <Setter Property="Padding" Value="14" />
+      <Setter Property="Background" Value="#FFE4AD"/>
+      <Setter Property="BorderBrush" Value="#7E3D22"/>
+      <Setter Property="BorderThickness" Value="3"/>
+      <Setter Property="CornerRadius" Value="5"/>
+      <Setter Property="Padding" Value="12"/>
     </Style>
-
     <Style Selector="ProgressBar">
-      <Setter Property="Foreground" Value="#48BB78" />
-      <Setter Property="Background" Value="#332824" />
+      <Setter Property="Foreground" Value="#73A634"/>
+      <Setter Property="Background" Value="#C28C48"/>
     </Style>
   </Application.Styles>
 </Application>

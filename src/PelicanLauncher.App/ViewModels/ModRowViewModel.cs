@@ -11,6 +11,7 @@ public sealed partial class ModRowViewModel : ObservableObject
     public ModEntry Entry { get; }
     public ModInstallState State { get; }
     public string Name => Entry.Name;
+    public Avalonia.Media.IImage ModIcon => ModIcons.For(Entry.Id);
     public string UniqueId => Entry.Id;
     public string RequiredVersion => Entry.Version;
     public string InstalledVersionDisplay { get; }
@@ -56,7 +57,7 @@ public sealed partial class ModRowViewModel : ObservableObject
             ModInstallState.Missing => ("Falta", "#9B2C2C"),
             ModInstallState.VersionMismatch => ("Versión ≠", "#975A16"),
             ModInstallState.DuplicateDetected => ("Duplicado", "#9B2C2C"),
-            ModInstallState.OptionalNotInstalled => ("Opcional", "#3B2F2F"),
+            ModInstallState.OptionalNotInstalled => ("Inactivo", "#82613E"),
             _ => ("?", "#3B2F2F")
         };
     }

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>PelicanLauncher.Core</RootNamespace>
+    <AssemblyName>PelicanLauncher.Core</AssemblyName>
+  </PropertyGroup>
+</Project>

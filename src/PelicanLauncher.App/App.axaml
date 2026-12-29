@@ -1,0 +1,77 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PelicanLauncher.App.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme />
+
+    <Style Selector="Button.play">
+      <Setter Property="Background" Value="#2E7D52" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="BorderBrush" Value="#48BB78" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="26,11" />
+    </Style>
+    <Style Selector="Button.play:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#379963" />
+      <Setter Property="BorderBrush" Value="#68D391" />
+    </Style>
+    <Style Selector="Button.play:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="#2D2526" />
+      <Setter Property="BorderBrush" Value="#4A3728" />
+      <Setter Property="Foreground" Value="#8E7F72" />
+    </Style>
+
+    <Style Selector="Button.accent">
+      <Setter Property="Background" Value="#B7791F" />
+      <Setter Property="Foreground" Value="#FFFBEB" />
+      <Setter Property="BorderBrush" Value="#D69E2E" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,7" />
+    </Style>
+    <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#D69E2E" />
+    </Style>
+    <Style Selector="Button.accent:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="#3B2F25" />
+      <Setter Property="BorderBrush" Value="#4A3728" />
+      <Setter Property="Foreground" Value="#8E7F72" />
+    </Style>
+
+    <Style Selector="Button.ghost">
+      <Setter Property="Background" Value="#2D2421" />
+      <Setter Property="Foreground" Value="#F3E8D2" />
+      <Setter Property="BorderBrush" Value="#4A3728" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="11,6" />
+    </Style>
+    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#3B2F2A" />
+      <Setter Property="BorderBrush" Value="#6B5038" />
+    </Style>
+    <Style Selector="Button.ghost:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="#231D1B" />
+      <Setter Property="BorderBrush" Value="#3A2D24" />
+      <Setter Property="Foreground" Value="#7A6C60" />
+    </Style>
+
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="#221C1B" />
+      <Setter Property="BorderBrush" Value="#4A3728" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="14" />
+    </Style>
+
+    <Style Selector="ProgressBar">
+      <Setter Property="Foreground" Value="#48BB78" />
+      <Setter Property="Background" Value="#332824" />
+    </Style>
+  </Application.Styles>
+</Application>

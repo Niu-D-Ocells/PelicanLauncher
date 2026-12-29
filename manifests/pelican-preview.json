@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "serverId": "pelican-preview",
+  "serverName": "Pelican 4Ever — Servidor Preview",
+  "serverAddress": "",
+  "discordUrl": "https://discord.gg/kKxqKGK7b9",
+  "smapiMinVersion": "4.1.0",
+  "stardewVersion": "1.6.15",
+  "mods": [
+    {
+      "id": "Pelican4Ever.SVRTMP",
+      "name": "Pelican 4Ever",
+      "version": "0.7.1",
+      "managed": "auto",
+      "required": true,
+      "downloadUrl": "https://github.com/Niu-D-Ocells/Pelican4Ever/releases/download/0.7.1/Pelican4Ever.0.7.1.zip",
+      "sha256": "",
+      "preservePaths": [
+        "data/device_key.json",
+        "config.json"
+      ]
+    },
+    {
+      "id": "Pathoschild.ContentPatcher",
+      "name": "Content Patcher",
+      "version": "2.9.1",
+      "managed": "external",
+      "required": true,
+      "pageUrl": "https://www.nexusmods.com/stardewvalley/mods/1915?tab=files"
+    },
+    {
+      "id": "spacechase0.SpaceCore",
+      "name": "SpaceCore",
+      "version": "1.28.4",
+      "managed": "external",
+      "required": true,
+      "pageUrl": "https://www.nexusmods.com/stardewvalley/mods/1348?tab=files"
+    },
+    {
+      "id": "Nature.NatureInTheValley",
+      "name": "Nature In The Valley",
+      "version": "1.3.4",
+      "managed": "external",
+      "required": true,
+      "pageUrl": "https://www.nexusmods.com/stardewvalley/mods/30138?tab=files"
+    },
+    {
+      "id": "Nature.NatureInValleyContent",
+      "name": "Nature In The Valley Content",
+      "version": "1.3.4",
+      "managed": "external",
+      "required": true,
+      "pageUrl": "https://www.nexusmods.com/stardewvalley/mods/30138?tab=files"
+    },
+    {
+      "id": "SmolHooman.WildAnimalsInTheValley",
+      "name": "SH's Wild Animals In The Valley",
+      "version": "1.2.1",
+      "managed": "external",
+      "required": true,
+      "pageUrl": "https://www.nexusmods.com/stardewvalley/mods/9062?tab=files"
+    }
+  ]
+}

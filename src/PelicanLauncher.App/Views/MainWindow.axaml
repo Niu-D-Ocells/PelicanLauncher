@@ -1,0 +1,385 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PelicanLauncher.App.ViewModels"
+        xmlns:models="using:PelicanLauncher.Core.Models"
+        x:Class="PelicanLauncher.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Pelican Launcher"
+        Icon="avares://PelicanLauncher.App/Assets/market_stall_spring.png"
+        Width="780"
+        Height="580"
+        MinWidth="700"
+        MinHeight="520"
+        Background="#161219">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16">
+
+    <!-- Cabecera Hero con fondo pixel-art del valle -->
+    <Border Grid.Row="0"
+            CornerRadius="14"
+            ClipToBounds="True"
+            BorderBrush="#5C4430"
+            BorderThickness="1"
+            Margin="0,0,0,12">
+      <Grid MinHeight="104">
+        <Image Source="avares://PelicanLauncher.App/Assets/backdrop_valley.png"
+               Stretch="UniformToFill"
+               Opacity="0.28"
+               RenderOptions.BitmapInterpolationMode="None" />
+        <Border>
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+              <GradientStop Offset="0" Color="#D918131A" />
+              <GradientStop Offset="0.65" Color="#E6221C1B" />
+              <GradientStop Offset="1" Color="#F2241B19" />
+            </LinearGradientBrush>
+          </Border.Background>
+        </Border>
+
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,14">
+          <Border Background="#2D231F"
+                  BorderBrush="#6B5038"
+                  BorderThickness="1"
+                  CornerRadius="12"
+                  Padding="6"
+                  Margin="0,0,16,0"
+                  VerticalAlignment="Center">
+            <Image Source="{Binding SeasonalStallBitmap}"
+                   Width="64"
+                   Height="64"
+                   Stretch="Uniform"
+                   RenderOptions.BitmapInterpolationMode="None" />
+          </Border>
+
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5" Margin="0,0,14,0">
+            <TextBlock Text="Pelican 4Ever"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       Foreground="#FDF6E3" />
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <TextBlock Text="Modpack aislado · SMAPI"
+                         FontSize="12"
+                         Foreground="#D6C4A8"
+                         VerticalAlignment="Center" />
+              <Border Background="{Binding SmapiBadgeBackground}"
+                      CornerRadius="6"
+                      Padding="7,2"
+                      VerticalAlignment="Center">
+                <TextBlock Text="{Binding SmapiStatusText}"
+                           FontSize="10"
+                           FontWeight="SemiBold"
+                           Foreground="#FFFFFF" />
+              </Border>
+            </StackPanel>
+            <ComboBox ItemsSource="{Binding Profiles}"
+                      SelectedItem="{Binding SelectedProfile}"
+                      MinWidth="240"
+                      MaxWidth="320"
+                      Margin="0,2,0,0"
+                      Background="#29211E"
+                      BorderBrush="#5C4430"
+                      PlaceholderText="Selecciona perfil">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="models:ServerProfileConfig">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+            <Button Classes="ghost"
+                    Content="+"
+                    FontSize="15"
+                    FontWeight="Bold"
+                    Width="34"
+                    Height="32"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Padding="0"
+                    ToolTip.Tip="Añadir servidor personalizado"
+                    Command="{Binding ToggleAddProfilePanelCommand}" />
+            <Button Classes="ghost"
+                    Content="↻"
+                    FontSize="15"
+                    Width="34"
+                    Height="32"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Padding="0"
+                    ToolTip.Tip="Refrescar estado del perfil"
+                    Command="{Binding RefreshCommand}" />
+            <Button Classes="ghost"
+                    Content="⚙"
+                    FontSize="14"
+                    Width="34"
+                    Height="32"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Padding="0"
+                    ToolTip.Tip="Ajustes, ruta del juego e identidad"
+                    Command="{Binding ToggleSettingsDrawerCommand}" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+
+    <!-- Aviso compacto condicional + paneles colapsables -->
+    <StackPanel Grid.Row="1" Spacing="10" Margin="0,0,0,12">
+      <!-- Solo visible cuando falta Stardew Valley o SMAPI -->
+      <Border IsVisible="{Binding NeedsGameSetup}"
+              Background="#2C1D1A"
+              BorderBrush="#975A16"
+              BorderThickness="1"
+              CornerRadius="10"
+              Padding="12,10">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="2" Margin="0,0,12,0" VerticalAlignment="Center">
+            <TextBlock Text="Configuración necesaria de Stardew Valley / SMAPI"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="#FBD38D" />
+            <TextBlock Text="{Binding GameDirectoryText}"
+                       FontSize="11"
+                       Foreground="#D6C4A8"
+                       TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button Classes="ghost" Content="Seleccionar carpeta" Click="OnSelectGameFolderClick" />
+            <Button Classes="accent"
+                    Content="Instalar SMAPI"
+                    IsVisible="{Binding ShowInstallSmapiLink}"
+                    Command="{Binding OpenInstallSmapiCommand}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Panel añadir perfil -->
+      <Border Classes="card" IsVisible="{Binding IsAddProfilePanelOpen}" BorderBrush="#6B5038">
+        <Grid ColumnDefinitions="190,*,Auto">
+          <TextBox Watermark="Nombre del servidor"
+                   Text="{Binding NewProfileName}"
+                   Margin="0,0,8,0" />
+          <TextBox Grid.Column="1"
+                   Watermark="URL https://.../modpack.json o ruta local"
+                   Text="{Binding NewProfileManifestSource}"
+                   Margin="0,0,8,0" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+            <Button Classes="accent" Content="Añadir" Command="{Binding AddProfileCommand}" />
+            <Button Classes="ghost" Content="Cerrar" Command="{Binding ToggleAddProfilePanelCommand}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Cajón colapsable de Ajustes e Identidad -->
+      <Border Classes="card" IsVisible="{Binding IsSettingsDrawerOpen}" BorderBrush="#6B5038">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2" Margin="0,0,12,0">
+              <TextBlock Text="Carpeta de Stardew Valley" FontSize="11" FontWeight="SemiBold" Foreground="#D6C4A8" />
+              <TextBlock Text="{Binding GameDirectoryText}" FontSize="11" Foreground="#A69788" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding ServerAddressDisplay, StringFormat='Dirección sugerida: {0}'}"
+                         IsVisible="{Binding HasServerAddress}"
+                         FontSize="11"
+                         Foreground="#9AE6B4" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="ghost" Content="Cambiar..." Click="OnSelectGameFolderClick" />
+              <Button Classes="ghost" Content="Abrir perfil" Command="{Binding OpenProfileFolderCommand}" />
+            </StackPanel>
+          </Grid>
+
+          <Border Height="1" Background="#3B2F25" />
+
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2" Margin="0,0,12,0">
+              <TextBlock Text="Identidad del dispositivo (device_key.json)" FontSize="11" FontWeight="SemiBold" Foreground="#D6C4A8" />
+              <TextBlock Text="{Binding DeviceFingerprintDisplay}"
+                         FontSize="12"
+                         FontFamily="monospace"
+                         Foreground="#F6E05E" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="ghost" Content="Copiar" IsEnabled="{Binding HasDeviceKey}" Click="OnCopyFingerprintClick" />
+              <Button Classes="ghost" Content="Exportar" IsEnabled="{Binding HasDeviceKey}" Click="OnExportKeyClick" />
+              <Button Classes="ghost" Content="Importar" Click="OnImportKeyClick" />
+            </StackPanel>
+          </Grid>
+
+          <TextBlock Text="{Binding ManifestSourceText}"
+                     FontSize="10"
+                     Foreground="#8E7F72"
+                     TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <!-- Tarjeta central de mods -->
+    <Border Grid.Row="2" Classes="card" Padding="0" ClipToBounds="True" Margin="0,0,0,12">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Cabecera de mods -->
+        <Border Background="#29211F"
+                BorderBrush="#4A3728"
+                BorderThickness="0,0,0,1"
+                Padding="14,10">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <Image Source="avares://PelicanLauncher.App/Assets/junimo_echo_shrine.png"
+                   Width="22"
+                   Height="28"
+                   Stretch="Uniform"
+                   Margin="0,0,10,0"
+                   RenderOptions.BitmapInterpolationMode="None" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <TextBlock Text="Modpack"
+                         FontSize="14"
+                         FontWeight="SemiBold"
+                         Foreground="#FDF6E3" />
+              <Border Background="#362A25" CornerRadius="6" Padding="7,2">
+                <TextBlock Text="{Binding SummaryText}"
+                           FontSize="11"
+                           Foreground="#D6C4A8" />
+              </Border>
+            </StackPanel>
+
+            <Button Grid.Column="2"
+                    Classes="accent"
+                    Content="Actualizar propios"
+                    IsVisible="{Binding HasAutoUpdatesPending}"
+                    IsEnabled="{Binding !IsBusy}"
+                    Margin="0,0,8,0"
+                    Command="{Binding UpdateProprietaryModsCommand}" />
+            <Button Grid.Column="3"
+                    Classes="ghost"
+                    Content="Importar ZIP"
+                    Click="OnImportZipClick" />
+          </Grid>
+        </Border>
+
+        <!-- Lista aireada y mínima -->
+        <ScrollViewer Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding ModRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ModRowViewModel">
+                <Border BorderBrush="#332824"
+                        BorderThickness="0,0,0,1"
+                        Padding="14,9"
+                        ToolTip.Tip="{Binding UniqueId}">
+                  <Grid ColumnDefinitions="Auto,*,120,86,106" VerticalAlignment="Center">
+                    <CheckBox IsVisible="{Binding IsOptional}"
+                              IsChecked="{Binding IsOptionalEnabled}"
+                              ToolTip.Tip="Activar mod opcional en este perfil"
+                              Margin="0,0,8,0"
+                              VerticalAlignment="Center" />
+                    <Panel IsVisible="{Binding IsRequired}" Width="30" />
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,10,0">
+                      <TextBlock Text="{Binding Name}"
+                                 FontSize="13"
+                                 FontWeight="SemiBold"
+                                 Foreground="#F5ECE0"
+                                 TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="opcional"
+                                 IsVisible="{Binding IsOptional}"
+                                 FontSize="11"
+                                 Foreground="#9C8B7A"
+                                 VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding VersionSummaryText}"
+                               FontSize="12"
+                               FontFamily="monospace"
+                               Foreground="#CFC0AA"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0" />
+
+                    <Border Grid.Column="3"
+                            Background="{Binding StatusBadgeBackground}"
+                            CornerRadius="99"
+                            Padding="9,3"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Margin="0,0,8,0">
+                      <TextBlock Text="{Binding StatusBadgeText}"
+                                 FontSize="11"
+                                 FontWeight="SemiBold"
+                                 Foreground="#FFFFFF" />
+                    </Border>
+
+                    <StackPanel Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                      <Button Classes="ghost"
+                              Content="Descargar ↗"
+                              FontSize="11"
+                              Padding="10,4"
+                              IsVisible="{Binding ShowDownloadButton}"
+                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenUrlCommand}"
+                              CommandParameter="{Binding Entry.PageUrl}" />
+                      <TextBlock Text="{Binding ManagementText}"
+                                 IsVisible="{Binding !ShowDownloadButton}"
+                                 FontSize="11"
+                                 Foreground="#8E7F72" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Zona Drag & Drop limpia en el pie -->
+        <Border x:Name="ZipDropZone"
+                Grid.Row="2"
+                Background="#1A1516"
+                BorderBrush="#4A3728"
+                BorderThickness="0,1,0,0"
+                Padding="14,9"
+                DragDrop.AllowDrop="True">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="Auto,*">
+              <Image Source="avares://PelicanLauncher.App/Assets/joja_kiosk.png"
+                     Width="18"
+                     Height="24"
+                     Stretch="Uniform"
+                     Margin="0,0,10,0"
+                     RenderOptions.BitmapInterpolationMode="None" />
+              <TextBlock Grid.Column="1"
+                         Text="Arrastra aquí tus .zip descargados para instalarlos en el perfil aislado."
+                         FontSize="12"
+                         Foreground="#A69788"
+                         VerticalAlignment="Center" />
+            </Grid>
+            <ProgressBar Minimum="0"
+                         Maximum="100"
+                         Value="{Binding UpdateProgress}"
+                         Height="4"
+                         IsVisible="{Binding IsBusy}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+
+    <!-- Barra inferior protagonista -->
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" Margin="2,0">
+      <TextBlock Text="{Binding StatusMessage}"
+                 FontSize="12"
+                 Foreground="#C4B49F"
+                 VerticalAlignment="Center"
+                 TextTrimming="CharacterEllipsis"
+                 Margin="0,0,12,0" />
+
+      <Button Grid.Column="1"
+              Classes="ghost"
+              Content="Discord"
+              IsVisible="{Binding HasDiscordUrl}"
+              Margin="0,0,10,0"
+              VerticalAlignment="Center"
+              Command="{Binding OpenDiscordCommand}" />
+
+      <Button Grid.Column="2"
+              Classes="play"
+              Content="{Binding PlayButtonText}"
+              IsEnabled="{Binding CanLaunch}"
+              Command="{Binding LaunchGameCommand}" />
+    </Grid>
+  </Grid>
+</Window>

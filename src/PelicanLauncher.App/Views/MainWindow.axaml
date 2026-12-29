@@ -6,8 +6,8 @@
         x:DataType="vm:MainWindowViewModel"
         Title="Pelican Launcher"
         Icon="avares://PelicanLauncher.App/Assets/market_stall_spring.png"
-        Width="780"
-        Height="580"
+        Width="880"
+        Height="690"
         MinWidth="700"
         MinHeight="520"
         Background="#161219">
@@ -21,7 +21,7 @@
             BorderBrush="#5C4430"
             BorderThickness="1"
             Margin="0,0,0,12">
-      <Grid MinHeight="104">
+      <Grid Height="126">
         <Image Source="avares://PelicanLauncher.App/Assets/backdrop_valley.png"
                Stretch="UniformToFill"
                Opacity="0.28"

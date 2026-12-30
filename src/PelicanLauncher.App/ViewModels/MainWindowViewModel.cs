@@ -1,3 +1,4 @@
+using static PelicanLauncher.Core.Localization.Strings;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Reflection;
@@ -30,16 +31,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private ServerProfileConfig? _selectedProfile;
 
     [ObservableProperty]
-    private string _statusMessage = "Inicializando lanzador...";
+    private string _statusMessage = T("Starting");
 
     [ObservableProperty]
     private string _manifestSourceText = string.Empty;
 
     [ObservableProperty]
-    private string _gameDirectoryText = "Detectando instalación de Stardew Valley...";
+    private string _gameDirectoryText = T("DetectingGame");
 
     [ObservableProperty]
-    private string _smapiStatusText = "Buscando SMAPI...";
+    private string _smapiStatusText = T("DetectingSmapi");
 
     [ObservableProperty]
     private string _smapiBadgeBackground = "#3B2F2F";
@@ -51,13 +52,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private bool _showInstallSmapiLink;
 
     [ObservableProperty]
-    private string _summaryText = "Sin evaluar";
+    private string _summaryText = T("NotChecked");
 
     [ObservableProperty]
     private bool _canLaunch;
 
     [ObservableProperty]
-    private string _playButtonText = "Faltan mods";
+    private string _playButtonText = T("MissingMods");
 
     [ObservableProperty]
     private bool _hasAutoUpdatesPending;
@@ -81,7 +82,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private string _newProfileManifestSource = string.Empty;
 
     [ObservableProperty]
-    private string _deviceFingerprintDisplay = "Se generará al conectar";
+    private string _deviceFingerprintDisplay = T("KeyOnConnect");
 
     [ObservableProperty]
     private bool _hasDeviceKey;
@@ -103,7 +104,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public MainWindowViewModel(
         ProfileStore? profileStore = null,
         ManifestLoader? manifestLoader = null,
-        ProprietaryModUpdater? updater = null)
+        ProprietaryModUpdater? updater = null,
+        LauncherConfig? config = null)
     {
         SeasonalStallAssetUri = ResolveSeasonalStallUri(DateTime.Now.Month);
         SeasonalStallBitmap = TryLoadAvaloniaBitmap(SeasonalStallAssetUri);
@@ -111,7 +113,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _profileStore = profileStore ?? new ProfileStore();
         _manifestLoader = manifestLoader ?? new ManifestLoader();
         _updater = updater ?? new ProprietaryModUpdater();
-        _config = _profileStore.LoadConfig();
+        _config = config ?? _profileStore.LoadConfig();
 
         foreach (var profile in _config.Profiles)
         {
@@ -121,6 +123,25 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _selectedProfile = Profiles.FirstOrDefault(p =>
                                string.Equals(p.Id, _config.ActiveProfileId, StringComparison.OrdinalIgnoreCase))
                            ?? Profiles.FirstOrDefault();
+    }
+
+    public string? Language => _config.Language;
+
+    public bool TrySaveLanguage(string? language)
+    {
+        var previous = _config.Language;
+        _config.Language = language;
+        try
+        {
+            _profileStore.SaveConfig(_config);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _config.Language = previous;
+            StatusMessage = T("LanguageError");
+            return false;
+        }
     }
 
     public async Task InitializeAsync()
@@ -178,7 +199,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(source))
         {
-            StatusMessage = "Introduce un nombre y una URL HTTP(S) o ruta local al modpack.json.";
+            StatusMessage = T("ProfileInput");
             return;
         }
 
@@ -225,7 +246,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         if (pending.Count == 0)
         {
-            StatusMessage = "Todos los mods propios ya están al día.";
+            StatusMessage = T("ModsCurrent");
             return;
         }
 
@@ -242,7 +263,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             for (var i = 0; i < pending.Count; i++)
             {
                 var entry = pending[i];
-                StatusMessage = $"Actualizando {entry.Name} {entry.Version}...";
+                StatusMessage = T("UpdatingMod", entry.Name, entry.Version);
                 var progress = new Progress<double>(p =>
                 {
                     UpdateProgress = ((i + p) / pending.Count) * 100d;
@@ -253,16 +274,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
                 if (result.RestoredPaths.Count > 0)
                 {
-                    StatusMessage = $"{entry.Name} actualizado (preservado: {string.Join(", ", result.RestoredPaths)}).";
+                    StatusMessage = T("ModPreserved", entry.Name, string.Join(", ", result.RestoredPaths));
                 }
             }
 
             UpdateProgress = 100;
-            StatusMessage = updated == 1 ? "Se actualizó un mod propio." : $"Se actualizaron {updated} mods propios.";
+            StatusMessage = updated == 1 ? T("OneUpdated") : T("ManyUpdated", updated);
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Error al actualizar mods propios: {ex.Message}";
+            StatusMessage = T("ModUpdateError", ErrorText(ex));
         }
         finally
         {
@@ -289,7 +310,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusMessage = $"No se pudo abrir el enlace: {ex.Message}";
+            StatusMessage = T("LinkError", ErrorText(ex));
         }
     }
 
@@ -322,7 +343,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         if (!_installation.IsReady)
         {
-            StatusMessage = "Configura una carpeta válida de Stardew Valley con SMAPI antes de lanzar.";
+            StatusMessage = T("GameSetup");
             return;
         }
 
@@ -331,7 +352,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (!CanLaunch)
         {
             if (!_profileBlocked)
-                StatusMessage = "Faltan mods seleccionados o alguna versión no coincide con el servidor.";
+                StatusMessage = T("SelectionMismatch");
             return;
         }
 
@@ -339,11 +360,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             var modsPath = _profileStore.GetProfileModsPath(SelectedProfile.Id);
             SmapiProcessLauncher.Launch(_installation, modsPath);
-            StatusMessage = $"Iniciado '{SelectedProfile.Name}' en perfil aislado.";
+            StatusMessage = T("StartedProfile", SelectedProfile.IsPreview ? T("PreviewName") : SelectedProfile.Name);
         }
         catch (Exception ex)
         {
-            StatusMessage = $"No se pudo iniciar SMAPI: {ex.Message}";
+            StatusMessage = T("SmapiError", ErrorText(ex));
         }
     }
 
@@ -359,7 +380,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         if (SelectedProfile == null || _currentManifest == null || IsBusy)
         {
-            StatusMessage = "Espera a que se cargue el manifiesto del perfil antes de importar ZIPs.";
+            StatusMessage = T("WaitForManifest");
             return;
         }
 
@@ -370,12 +391,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         foreach (var path in zipPaths)
         {
             var result = ExternalModImporter.ImportZip(path, _currentManifest, modsPath);
-            messages.Add($"{Path.GetFileName(path)}: {result.SummaryMessage}");
+            messages.Add(T("ImportResult", Path.GetFileName(path), result.SummaryMessage));
         }
 
         StatusMessage = messages.Count > 0
             ? string.Join(" | ", messages)
-            : "No se seleccionaron archivos ZIP.";
+            : T("NoZipSelected");
         EvaluateCurrentProfile();
     }
 
@@ -392,11 +413,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             var modsPath = _profileStore.GetProfileModsPath(SelectedProfile.Id);
             DeviceIdentityService.ExportKey(modsPath, destinationPath);
-            StatusMessage = $"Clave exportada en '{destinationPath}'.";
+            StatusMessage = T("KeyExported", destinationPath);
         }
         catch (Exception ex)
         {
-            StatusMessage = $"No se pudo exportar la clave: {ex.Message}";
+            StatusMessage = T("ExportError", ErrorText(ex));
         }
     }
 
@@ -414,12 +435,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
             var identity = DeviceIdentityService.ImportKey(sourcePath, modsPath);
             ApplyDeviceIdentity(identity);
             StatusMessage = identity.ShortFingerprint != null
-                ? $"Clave importada (huella: {identity.ShortFingerprint})."
-                : "Clave importada correctamente.";
+                ? T("KeyFingerprint", identity.ShortFingerprint)
+                : T("KeyImported");
         }
         catch (Exception ex)
         {
-            StatusMessage = $"No se pudo importar la clave: {ex.Message}";
+            StatusMessage = T("ImportKeyError", ErrorText(ex));
         }
     }
 
@@ -448,7 +469,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
             if (revision != _loadRevision) return;
             _currentManifest = loadResult.Manifest;
-            ManifestSourceText = $"Origen: {loadResult.SourceDescription}";
+            ManifestSourceText = T("Source", loadResult.SourceDescription);
             DiscordUrl = _currentManifest.DiscordUrl;
             HasDiscordUrl = !string.IsNullOrWhiteSpace(DiscordUrl);
 
@@ -460,8 +481,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             HasServerAddress = !string.IsNullOrWhiteSpace(address);
 
             StatusMessage = loadResult.IsFromFallbackOrCache || string.IsNullOrEmpty(SelectedProfile.ManifestUrl)
-                ? "Perfil cargado (sin conexión o fuente local)."
-                : "Manifiesto sincronizado con el servidor.";
+                ? T("OfflineLoaded")
+                : T("Synced");
             EvaluateCurrentProfile();
         }
         catch (Exception ex)
@@ -470,10 +491,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             _currentManifest = null;
             ModRows.Clear();
             CanLaunch = false;
-            PlayButtonText = "Sin manifiesto";
+            PlayButtonText = T("NoManifest");
             HasAutoUpdatesPending = false;
-            SummaryText = "Error de manifiesto";
-            StatusMessage = $"No se pudo cargar el manifiesto: {ex.Message}";
+            SummaryText = T("ManifestError");
+            StatusMessage = T("ManifestLoadError", ErrorText(ex));
         }
     }
 
@@ -491,24 +512,24 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         else
         {
-            GameDirectoryText = "No detectado — selecciona la carpeta de Stardew Valley";
+            GameDirectoryText = T("GameNotDetected");
         }
 
         if (_installation.IsReady)
         {
-            SmapiStatusText = "SMAPI listo";
+            SmapiStatusText = T("SmapiReady");
             SmapiBadgeBackground = "#2E7D52";
             ShowInstallSmapiLink = false;
         }
         else if (_installation.HasGame)
         {
-            SmapiStatusText = "Falta SMAPI";
+            SmapiStatusText = T("NoSmapi");
             SmapiBadgeBackground = "#9B2C2C";
             ShowInstallSmapiLink = true;
         }
         else
         {
-            SmapiStatusText = "Sin juego";
+            SmapiStatusText = T("NoGame");
             SmapiBadgeBackground = "#975A16";
             ShowInstallSmapiLink = true;
         }
@@ -536,8 +557,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             CanLaunch = false;
             HasAutoUpdatesPending = false;
             _profileBlocked = true;
-            PlayButtonText = "Revisar perfil";
-            StatusMessage = ex.Message;
+            PlayButtonText = T("ReviewProfile");
+            StatusMessage = ErrorText(ex);
             return;
         }
         var installedMods = SmapiManifestScanner.Scan(modsPath);
@@ -556,12 +577,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (summary.UnexpectedMod != null)
         {
             _profileBlocked = true;
-            PlayButtonText = "Revisar perfil";
-            StatusMessage = $"Mod ajeno al perfil: {summary.UnexpectedMod}. Retíralo del perfil y pulsa Refrescar.";
+            PlayButtonText = T("ReviewProfile");
+            StatusMessage = T("UnexpectedMod", summary.UnexpectedMod);
         }
 
         var selected = summary.Items.Where(item => item.IsOptionalEnabled).ToList();
-        SummaryText = $"{selected.Count(item => item.State == ModInstallState.Ok)}/{selected.Count} listos";
+        SummaryText = T("ReadyCount", selected.Count(item => item.State == ModInstallState.Ok), selected.Count);
 
         var identity = DeviceIdentityService.ReadIdentity(modsPath);
         ApplyDeviceIdentity(identity);
@@ -571,15 +592,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         if (!_installation.IsReady)
         {
-            PlayButtonText = _installation.HasGame ? "Falta SMAPI" : "Sin juego";
+            PlayButtonText = _installation.HasGame ? T("NoSmapi") : T("NoGame");
         }
         else if (CanLaunch)
         {
-            PlayButtonText = "▶  Jugar";
+            PlayButtonText = T("Play");
         }
         else
         {
-            PlayButtonText = "Faltan mods";
+            PlayButtonText = T("MissingMods");
         }
     }
 
@@ -590,7 +611,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         if (!identity.Exists)
         {
-            DeviceFingerprintDisplay = "Se generará al conectar";
+            DeviceFingerprintDisplay = T("KeyOnConnect");
         }
         else if (!string.IsNullOrWhiteSpace(identity.ShortFingerprint))
         {
@@ -598,7 +619,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         else
         {
-            DeviceFingerprintDisplay = "Clave detectada";
+            DeviceFingerprintDisplay = T("KeyDetected");
         }
     }
 
@@ -620,9 +641,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _profileStore.SaveConfig(_config);
         EvaluateCurrentProfile();
         if (isEnabled && HasAutoUpdatesPending && !_profileBlocked)
-            StatusMessage = "Pulsa Actualizar mods para instalar los seleccionados.";
+            StatusMessage = T("InstallSelected");
         else if (!_profileBlocked)
-            StatusMessage = "Preferencias de mods guardadas para este perfil.";
+            StatusMessage = T("PreferencesSaved");
     }
 
     private static string ResolveSeasonalStallUri(int month) => month switch

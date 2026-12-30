@@ -1,3 +1,4 @@
+using static PelicanLauncher.Core.Localization.Strings;
 using System.Diagnostics;
 
 namespace PelicanLauncher.Core.Services;
@@ -13,7 +14,7 @@ public static class LauncherInstall
     public static void StartHelper(string stagedApp)
     {
         if (Path.GetFileName(Environment.ProcessPath) != Executable)
-            throw new InvalidOperationException("Usa el paquete de escritorio para actualizar.");
+            throw new InvalidOperationException(T("DesktopOnly"));
         Start(stagedApp, "--apply-update", Environment.ProcessId.ToString()).Dispose();
     }
 
@@ -21,7 +22,7 @@ public static class LauncherInstall
     {
         var info = new ProcessStartInfo(path) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path)! };
         foreach (var arg in args) info.ArgumentList.Add(arg);
-        return Process.Start(info) ?? throw new IOException("No se pudo iniciar el launcher.");
+        return Process.Start(info) ?? throw new IOException(T("StartError"));
     }
 
     private static void WaitForExit(int pid)
@@ -29,7 +30,7 @@ public static class LauncherInstall
         try
         {
             using var process = Process.GetProcessById(pid);
-            if (!process.WaitForExit(30000)) throw new IOException("El launcher anterior sigue abierto.");
+            if (!process.WaitForExit(30000)) throw new IOException(T("StillOpen"));
         }
         catch (ArgumentException) { } // Already exited.
     }
@@ -53,11 +54,11 @@ public static class LauncherInstall
                 for (int i = 0; i < 300; i++)
                 {
                     if (File.Exists(Path.Combine(stage.FullName, "ready"))) return;
-                    if (launched.WaitForExit(100)) throw new IOException("La nueva versión no ha arrancado.");
+                    if (launched.WaitForExit(100)) throw new IOException(T("NewStartFailed"));
                 }
                 launched.Kill();
                 launched.WaitForExit();
-                throw new IOException("La nueva versión no responde.");
+                throw new IOException(T("Unresponsive"));
             });
         }
         catch (Exception ex)
@@ -99,7 +100,7 @@ public static class LauncherInstall
                 var dest = Path.Combine(target, relative);
                 var folder = Path.GetDirectoryName(dest)!;
                 for (var parent = new DirectoryInfo(folder); parent != null && parent.FullName != target; parent = parent.Parent)
-                    if (parent.LinkTarget != null) throw new IOException("La instalación contiene enlaces externos.");
+                    if (parent.LinkTarget != null) throw new IOException(T("ExternalLinks"));
                 Directory.CreateDirectory(folder);
                 string? previous = null;
                 if (File.Exists(dest))

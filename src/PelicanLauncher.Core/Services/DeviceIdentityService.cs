@@ -1,3 +1,4 @@
+using static PelicanLauncher.Core.Localization.Strings;
 using System.Text.Json;
 
 namespace PelicanLauncher.Core.Services;
@@ -45,7 +46,7 @@ public static class DeviceIdentityService
     public static void ExportKey(string profileModsPath, string destinationFilePath)
     {
         var sourcePath = FindExistingKeyFilePath(profileModsPath)
-            ?? throw new FileNotFoundException("No se encontró device_key.json en el perfil actual.");
+            ?? throw new FileNotFoundException(T("NoProfileKey"));
 
         var destDir = Path.GetDirectoryName(destinationFilePath);
         if (!string.IsNullOrEmpty(destDir))
@@ -61,7 +62,7 @@ public static class DeviceIdentityService
     {
         if (string.IsNullOrWhiteSpace(sourceKeyFilePath) || !File.Exists(sourceKeyFilePath))
         {
-            throw new FileNotFoundException($"No se encontró el archivo de clave '{sourceKeyFilePath}'.", sourceKeyFilePath);
+            throw new FileNotFoundException(T("MissingKeyFile", sourceKeyFilePath), sourceKeyFilePath);
         }
 
         var json = File.ReadAllText(sourceKeyFilePath);
@@ -90,7 +91,7 @@ public static class DeviceIdentityService
     {
         if (string.IsNullOrWhiteSpace(json))
         {
-            throw new InvalidDataException("El archivo device_key.json está vacío.");
+            throw new InvalidDataException(T("EmptyKey"));
         }
 
         JsonDocument doc;
@@ -100,20 +101,20 @@ public static class DeviceIdentityService
         }
         catch (JsonException ex)
         {
-            throw new InvalidDataException("El archivo seleccionado no es un JSON válido.", ex);
+            throw new InvalidDataException(T("InvalidJson"), ex);
         }
 
         using (doc)
         {
             if (doc.RootElement.ValueKind != JsonValueKind.Object)
             {
-                throw new InvalidDataException("El archivo device_key.json no contiene un objeto JSON.");
+                throw new InvalidDataException(T("InvalidKeyObject"));
             }
 
             var pkcs8 = ReadStringCaseInsensitive(doc.RootElement, "Pkcs8Base64");
             if (string.IsNullOrWhiteSpace(pkcs8))
             {
-                throw new InvalidDataException("El archivo no contiene una clave privada válida ('Pkcs8Base64').");
+                throw new InvalidDataException(T("InvalidPrivateKey"));
             }
         }
     }

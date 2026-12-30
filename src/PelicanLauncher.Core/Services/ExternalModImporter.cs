@@ -1,3 +1,4 @@
+using static PelicanLauncher.Core.Localization.Strings;
 using PelicanLauncher.Core.Models;
 
 namespace PelicanLauncher.Core.Services;
@@ -34,7 +35,7 @@ public static class ExternalModImporter
         {
             return new ExternalImportResult(
                 false,
-                $"No se encontró el archivo ZIP: '{zipFilePath}'.",
+                T("MissingZip", zipFilePath),
                 Array.Empty<ImportedModItem>());
         }
 
@@ -49,7 +50,7 @@ public static class ExternalModImporter
             {
                 return new ExternalImportResult(
                     false,
-                    "El archivo ZIP no contiene ningún manifest.json válido de SMAPI.",
+                    T("NoModManifest"),
                     Array.Empty<ImportedModItem>());
             }
 
@@ -79,7 +80,7 @@ public static class ExternalModImporter
 
                 return new ExternalImportResult(
                     false,
-                    "El ZIP no contiene ninguno de los mods declarados en el manifiesto del servidor.",
+                    T("UnrelatedZip"),
                     items);
             }
 
@@ -107,10 +108,10 @@ public static class ExternalModImporter
 
                 var folderName = ResolveFolderName(mod, stagingDir);
                 if (folderName is "." or ".." || folderName.StartsWith('.'))
-                    throw new InvalidDataException("Nombre de carpeta no válido.");
+                    throw new InvalidDataException(T("InvalidFolder"));
                 var targetPath = Path.Combine(profileModsPath, folderName);
                 if (Directory.Exists(targetPath) && !previousCopies.Any(m => m.FolderPath == Path.GetFullPath(targetPath)))
-                    throw new InvalidDataException($"La carpeta {folderName} ya pertenece a otro mod.");
+                    throw new InvalidDataException(T("OccupiedFolder", folderName));
 
                 foreach (var prev in previousCopies)
                 {
@@ -143,8 +144,8 @@ public static class ExternalModImporter
             }
 
             var message = mismatchCount == 0
-                ? $"Importado(s) {exactCount} mod(s) con la versión exacta requerida."
-                : $"Importado(s) {exactCount} exacto(s) y {mismatchCount} con versión distinta a la requerida.";
+                ? T("ImportedExact", exactCount)
+                : T("ImportedMixed", exactCount, mismatchCount);
 
             return new ExternalImportResult(true, message, items);
         }
@@ -152,7 +153,7 @@ public static class ExternalModImporter
         {
             return new ExternalImportResult(
                 false,
-                $"No se pudo importar el ZIP: {ex.Message}",
+                T("ImportZipError", ErrorText(ex)),
                 Array.Empty<ImportedModItem>());
         }
         finally

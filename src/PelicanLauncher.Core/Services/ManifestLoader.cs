@@ -1,3 +1,4 @@
+using static PelicanLauncher.Core.Localization.Strings;
 using System.Text.Json;
 using PelicanLauncher.Core.Models;
 
@@ -45,7 +46,7 @@ public sealed class ManifestLoader
                 var raw = await _httpClient.GetStringAsync(profile.ManifestUrl, cancellationToken).ConfigureAwait(false);
                 var manifest = Parse(raw);
                 if (profile.ManifestUrl == ProfileStore.PreviewUrl && manifest.ServerId != "pelican-preview")
-                    throw new InvalidDataException("El manifiesto no corresponde al servidor preview.");
+                    throw new InvalidDataException(T("WrongServer"));
                 SaveCache(cachePath, raw);
                 return new ManifestLoadResult(manifest, profile.ManifestUrl, false);
             }
@@ -54,7 +55,7 @@ public sealed class ManifestLoader
                 if (File.Exists(cachePath))
                 {
                     var cached = Parse(await File.ReadAllTextAsync(cachePath, cancellationToken).ConfigureAwait(false));
-                    return new ManifestLoadResult(cached, $"caché local ({profile.Id})", true);
+                    return new ManifestLoadResult(cached, T("LocalCache", profile.Id), true);
                 }
             }
         }
@@ -70,7 +71,7 @@ public sealed class ManifestLoader
         if (File.Exists(cachePath))
         {
             var cached = Parse(await File.ReadAllTextAsync(cachePath, cancellationToken).ConfigureAwait(false));
-            return new ManifestLoadResult(cached, $"caché local ({profile.Id})", true);
+            return new ManifestLoadResult(cached, T("LocalCache", profile.Id), true);
         }
 
         if (profile.Id == "pelican-preview" && embeddedFallbackJsonProvider != null)
@@ -79,41 +80,41 @@ public sealed class ManifestLoader
             if (!string.IsNullOrWhiteSpace(embedded))
             {
                 var manifest = Parse(embedded);
-                return new ManifestLoadResult(manifest, "manifiesto integrado", true);
+                return new ManifestLoadResult(manifest, T("EmbeddedManifest"), true);
             }
         }
 
-        throw new InvalidOperationException($"No se pudo cargar el manifiesto para el perfil '{profile.Name}' ({profile.Id}).");
+        throw new InvalidOperationException(T("ProfileLoadError", profile.IsPreview ? T("PreviewName") : profile.Name, profile.Id));
     }
 
     public static ModpackManifest Parse(string json)
     {
         if (string.IsNullOrWhiteSpace(json))
         {
-            throw new InvalidDataException("El manifiesto del modpack está vacío.");
+            throw new InvalidDataException(T("EmptyManifest"));
         }
 
         var manifest = JsonSerializer.Deserialize<ModpackManifest>(json, JsonOptions);
         if (manifest == null || manifest.Mods == null)
         {
-            throw new InvalidDataException("El manifiesto del modpack no tiene una estructura válida.");
+            throw new InvalidDataException(T("InvalidManifest"));
         }
 
         if (string.IsNullOrWhiteSpace(manifest.ServerId))
         {
-            throw new InvalidDataException("El manifiesto del modpack no declara 'serverId'.");
+            throw new InvalidDataException(T("MissingServerId"));
         }
 
         if (manifest.SchemaVersion != 1 || manifest.Mods.Count == 0 ||
             manifest.Mods.Any(m => m == null || string.IsNullOrWhiteSpace(m.Id) || string.IsNullOrWhiteSpace(m.Version)) ||
             manifest.Mods.Select(m => m.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() != manifest.Mods.Count)
-            throw new InvalidDataException("Lista de mods no válida o esquema incompatible.");
+            throw new InvalidDataException(T("InvalidMods"));
 
         foreach (var mod in manifest.Mods.Where(m => m.Managed == ModManagementKind.Auto))
         {
             if (!Uri.TryCreate(mod.DownloadUrl, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps ||
                 mod.Sha256 is not { Length: 64 } || !mod.Sha256.All(Uri.IsHexDigit))
-                throw new InvalidDataException($"Se requiere HTTPS y SHA-256 para {mod.Id}.");
+                throw new InvalidDataException(T("DownloadRequirements", mod.Id));
         }
         return manifest;
     }

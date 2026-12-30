@@ -3,4 +3,7 @@
     <RootNamespace>PelicanLauncher.Core</RootNamespace>
     <AssemblyName>PelicanLauncher.Core</AssemblyName>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Localization/*.json" LogicalName="Strings.%(Filename).json" />
+  </ItemGroup>
 </Project>

@@ -1,3 +1,4 @@
+using static PelicanLauncher.Core.Localization.Strings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using PelicanLauncher.Core.Models;
 
@@ -45,19 +46,19 @@ public sealed partial class ModRowViewModel : ObservableObject
 
         VersionSummaryText = evaluation.State switch
         {
-            ModInstallState.VersionMismatch => $"{InstalledVersionDisplay} → {RequiredVersion}",
+            ModInstallState.VersionMismatch => T("VersionChange", InstalledVersionDisplay, RequiredVersion),
             _ => RequiredVersion
         };
 
-        ManagementText = Entry.Managed == ModManagementKind.Auto ? "Automático" : "ZIP externo";
+        ManagementText = Entry.Managed == ModManagementKind.Auto ? T("Automatic") : T("ExternalZip");
 
         (StatusBadgeText, StatusBadgeBackground) = evaluation.State switch
         {
-            ModInstallState.Ok => ("Listo", "#2E7D52"),
-            ModInstallState.Missing => ("Falta", "#9B2C2C"),
-            ModInstallState.VersionMismatch => ("Versión ≠", "#975A16"),
-            ModInstallState.DuplicateDetected => ("Duplicado", "#9B2C2C"),
-            ModInstallState.OptionalNotInstalled => ("Inactivo", "#82613E"),
+            ModInstallState.Ok => (T("Ready"), "#2E7D52"),
+            ModInstallState.Missing => (T("Missing"), "#9B2C2C"),
+            ModInstallState.VersionMismatch => (T("WrongVersion"), "#975A16"),
+            ModInstallState.DuplicateDetected => (T("Duplicate"), "#9B2C2C"),
+            ModInstallState.OptionalNotInstalled => (T("Disabled"), "#82613E"),
             _ => ("?", "#3B2F2F")
         };
     }

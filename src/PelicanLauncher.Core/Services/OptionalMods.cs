@@ -1,3 +1,4 @@
+using static PelicanLauncher.Core.Localization.Strings;
 using PelicanLauncher.Core.Models;
 
 namespace PelicanLauncher.Core.Services;
@@ -19,10 +20,10 @@ public static class OptionalMods
                 .Where(m => m.UniqueId.Equals(entry.Id, StringComparison.OrdinalIgnoreCase)))
             {
                 var relative = Path.GetRelativePath(from, mod.FolderPath);
-                if (relative == ".") throw new IOException("El perfil no puede ser un mod individual.");
+                if (relative == ".") throw new IOException(T("SingleModProfile"));
                 var dest = Path.Combine(to, relative);
                 if (Directory.Exists(dest))
-                    throw new IOException($"Ya existe otra copia de {entry.Name}. Revisa la carpeta del perfil.");
+                    throw new IOException(T("AnotherCopy", entry.Name));
                 Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
                 Directory.Move(mod.FolderPath, dest);
             }

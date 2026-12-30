@@ -1,3 +1,4 @@
+using static PelicanLauncher.Core.Localization.Strings;
 using System.Text.Json;
 using PelicanLauncher.Core.Models;
 
@@ -139,7 +140,7 @@ public sealed class ProfileStore
     public static ServerProfileConfig CreateDefaultPreviewProfile() => new()
     {
         Id = "pelican-preview",
-        Name = "Pelican 4Ever — Servidor Preview",
+        Name = T("PreviewName"),
         ManifestUrl = PreviewUrl,
         LocalManifestFallbackPath = Path.Combine(AppContext.BaseDirectory, "manifests", "pelican-preview.json"),
         EnabledOptionalModIds = new List<string>()
@@ -169,14 +170,14 @@ public sealed class ProfileStore
     {
         if (string.IsNullOrWhiteSpace(profileId))
         {
-            throw new ArgumentException("El identificador de perfil no puede estar vacío.", nameof(profileId));
+            throw new ArgumentException(T("EmptyProfileId"), nameof(profileId));
         }
 
         if (profileId.Contains("..", StringComparison.Ordinal) ||
             profileId.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
             profileId.Contains('/') || profileId.Contains('\\'))
         {
-            throw new ArgumentException($"Identificador de perfil inválido: '{profileId}'.", nameof(profileId));
+            throw new ArgumentException(T("InvalidProfileId", profileId), nameof(profileId));
         }
     }
 }

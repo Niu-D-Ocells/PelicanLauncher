@@ -1,55 +1,40 @@
-# Pelican Launcher
+# PelicanLauncher
 
-Lanzador multiplataforma (Windows y Linux x64) en **.NET 8 + Avalonia UI 11** que separa la instalación local de Stardew Valley de los mods exigidos por cada servidor **Pelican 4Ever**.
+**English** · [Español](README.es.md) · [Download for Windows or Linux x64](https://github.com/Niu-D-Ocells/PelicanLauncher/releases/latest)
 
-## Cómo funciona el aislamiento
+Play on a Pelican 4Ever server without changing your personal Stardew Valley mods. Each server has its own mods folder. Start SMAPI directly to use your usual mods again. Both ways of launching the game use the same saves.
 
-El lanzador ejecuta SMAPI usando su argumento nativo `--mods-path`:
+## Get started
 
-```bash
-StardewModdingAPI --mods-path "<datos_del_launcher>/profiles/<serverId>/Mods"
-```
+1. Install Stardew Valley 1.6.15 and SMAPI 4.1.10 or later for the preview server.
+2. Download the **win-x64.zip** or **linux-x64.tar.gz** package from [Releases](https://github.com/Niu-D-Ocells/PelicanLauncher/releases/latest). Extract the whole archive into a folder you can write to. Both packages include .NET.
+3. On Windows, open `PelicanLauncher.App.exe`. On Linux, run `./PelicanLauncher.App` from the extracted folder. If the launcher can't find the game, choose **Select folder** and select the directory containing SMAPI.
+4. Choose **Pelican 4Ever — Preview Server** and click **Update mods**. Use **Download** for third-party mods. Get the exact versions shown in the list and drop the ZIP files into the launcher or select **Import ZIP**. The Nature In The Valley archive supplies two entries.
+5. If you have already paired your device, go to **Settings → Import** and select `Mods/Pelican4Ever/data/device_key.json` from your previous installation. Keep that file private.
+6. When the selected mods are ready, click **Play**. In the game, choose **Co-op → Join LAN Game**. Get the address and pairing instructions from [the official Discord](https://discord.gg/kKxqKGK7b9). Stardew Valley remembers the last host you entered.
 
-- Tu carpeta `Mods/` habitual de Steam/GOG **no se modifica** ni interfiere con el servidor.
-- Cada servidor dispone de un perfil independiente (mods, caché de manifiesto y copias de seguridad).
-- Al actualizar un mod propietario (`managed: "auto"`), se verifica el `SHA-256` obligatorio y se preservan `data/device_key.json` y `config.json`.
-- Para mods de terceros (`managed: "external"`), el lanzador redirige a la página oficial del autor y permite arrastrar y soltar los `.zip` descargados (incluyendo packs multi-mod como *Nature In The Valley*).
+## Language
 
-> **Nota:** En Android, el lanzador actual de SMAPI no acepta `--mods-path` desde otra aplicación; Android mantiene su flujo manual habitual.
+The launcher uses Spanish on Spanish-language systems and English everywhere else. Choose **Settings → Language / Idioma** to switch between **English**, **Español** and **System language**. The setting applies immediately and is saved across profiles. It does not change the game language.
 
-## Estructura de la solución
+## Optional mods
 
-- `src/PelicanLauncher.Core/` — Lógica de dominio pura (sin dependencias de UI): manifiestos, escáner SMAPI, evaluador exacto, actualizador con backup de clave, importador ZIP seguro contra *Zip Slip*, identidad `device_key.json`, detector de Stardew/SMAPI y lanzador de proceso.
-- `src/PelicanLauncher.App/` — Interfaz de escritorio en Avalonia UI 11.
-- `tests/PelicanLauncher.Tests/` — Pruebas unitarias xUnit.
-- `manifests/pelican-preview.json` — Manifiesto por defecto del servidor preview.
+The preview profile has six required entries. Select **Corazón Pelican** or **Pelican Chat** and click **Update mods** to install them. Turn them off to move their files and settings into the profile’s `DisabledMods/` folder. Turn them on again to restore them. Close the game before changing mods.
 
-## Instalación
+If the launcher finds an unexpected mod, open **Settings → Open profile**, move that mod out of the profile’s mods folder, then click **Refresh**. The launcher checks your selection again before starting SMAPI with `--mods-path`.
 
-1. Instala Stardew Valley 1.6.15 y SMAPI 4.1.10 o posterior para el modpack de preview. Descarga el archivo correspondiente desde [Releases](https://github.com/Niu-D-Ocells/PelicanLauncher/releases). No necesitas instalar .NET.
-2. En Windows extrae todo el ZIP y abre `PelicanLauncher.App.exe`. En Linux extrae el tar.gz y ejecuta `./PelicanLauncher.App` dentro de la carpeta. Si el juego no se detecta, selecciona su carpeta.
-3. En el perfil preview pulsa **Actualizar mods**. Descarga los ZIP de terceros desde los enlaces del listado y arrástralos a la ventana. Comprueba las versiones exactas.
-4. Si ya tenías acceso, importa tu `Mods/Pelican4Ever/data/device_key.json` desde los ajustes antes de jugar. No compartas ese archivo.
-5. Pulsa **Jugar** y usa la conexión LAN con los datos del [Discord oficial](https://discord.gg/kKxqKGK7b9). Consulta la [guía de acceso](https://github.com/Niu-D-Ocells/Pelican4Ever/blob/main/docs/servidor-preview.md).
+## Updates and local files
 
-El perfil oficial consulta [el manifiesto de preview](manifests/pelican-preview.json) al iniciar y al refrescar. Sin conexión usa la caché o la copia incluida. Los mods automáticos requieren HTTPS y SHA-256. Añade solo perfiles de confianza porque los mods ejecutan código en tu equipo.
+The launcher checks for a newer stable release at startup. Click the version number to check again. Choose **View changes**, **Not now** or **Update and restart**. The download starts only after you confirm. The launcher verifies the package size, SHA-256 digest and version. If the new window fails to open, it tries to restore the previous installation.
 
-## Compilación
+If you're upgrading from 0.1.0, the first prompt is in Spanish. Click **Actualizar y reiniciar** to install the bilingual version or **Ahora no** to postpone it.
 
-Con el SDK .NET 8 ejecuta `dotnet test -c Release`. Para generar los paquetes autocontenidos y sus sumas en `publish/`, ejecuta `./scripts/package.sh` en Linux con zip y tar instalados.
+The official profile checks its [mod list](https://github.com/Niu-D-Ocells/PelicanLauncher/blob/main/manifests/pelican-preview.json) at startup and when you click **Refresh**. If the server is unavailable it uses a cached or bundled copy. Automatic mod downloads require HTTPS and SHA-256. Only add profiles you trust. Mods run code on your computer.
 
-## Mods opcionales
+Profiles and settings are stored under `%LOCALAPPDATA%/PelicanLauncher` on Windows and `$XDG_DATA_HOME/PelicanLauncher` on Linux (normally `~/.local/share/PelicanLauncher`). Android uses the [manual installation process](https://github.com/Niu-D-Ocells/Pelican4Ever/blob/main/docs/despliegue/cliente-android.en.md).
 
-El perfil preview arranca con seis componentes obligatorios. Marca **Corazón Pelican** o **Pelican Chat** y pulsa **Actualizar mods** para instalarlos. La selección se guarda por perfil. Si desmarcas un mod ya instalado, se mueve a `DisabledMods/`, fuera del directorio que lee SMAPI, junto con su configuración. Vuelve a marcarlo para restaurarlo. Haz los cambios con el juego cerrado.
+## Development
 
-Antes de jugar, el launcher comprueba de nuevo las versiones seleccionadas. Si detecta un mod ajeno a la lista, indica su identificador y bloquea el arranque hasta que lo retires. Puedes abrir el directorio desde **Ajustes → Abrir perfil**. Para jugar con tus mods personales, inicia SMAPI como de costumbre, sin `--mods-path`. El aislamiento se limita a los mods. Las partidas guardadas siguen siendo las del mismo usuario.
+Use the .NET 8 SDK and run `dotnet test -c Release`. Edit both [translation catalogs](https://github.com/Niu-D-Ocells/PelicanLauncher/tree/main/src/PelicanLauncher.Core/Localization) together. Tests check all referenced keys, empty strings and formatting arguments. On Linux, run `./scripts/package.sh` with zip and tar installed to build both self-contained packages and their checksums in `publish/`. Publish the two archives with a stable `X.Y.Z` or `vX.Y.Z` tag. The updater checks each GitHub asset’s SHA-256 digest.
 
-## Actualizar el launcher
-
-Al arrancar se consulta la [última versión estable](https://github.com/Niu-D-Ocells/PelicanLauncher/releases/latest). También puedes pulsar la versión en la parte superior de la ventana. Si hay una nueva, puedes ver las notas, elegir **Ahora no** o confirmar con **Actualizar y reiniciar**. Solo al confirmar se descarga el archivo de tu plataforma. Las betas se instalan manualmente.
-
-Extrae la aplicación en una carpeta propia con permiso de escritura. El actualizador comprueba tamaño, SHA-256 y versión, reemplaza los archivos de la aplicación y conserva una copia hasta que la nueva ventana confirme el arranque. Si falla el inicio intenta restaurar la instalación anterior. Los perfiles se guardan aparte, en `%LOCALAPPDATA%/PelicanLauncher` o `$XDG_DATA_HOME/PelicanLauncher` (por defecto `~/.local/share/PelicanLauncher`).
-
-Para publicar actualizaciones usa etiquetas estables `X.Y.Z` o `vX.Y.Z` y los dos archivos generados por `scripts/package.sh`. El actualizador usa el campo `digest` de cada archivo publicado en GitHub. Ante una descarga sin hash válido se cancela la instalación.
-
-Tipografía [Pixelify Sans](https://github.com/google/fonts/tree/main/ofl/pixelifysans) con [licencia OFL](src/PelicanLauncher.App/Assets/Fonts/OFL.txt).
+[Pixelify Sans](https://github.com/google/fonts/tree/main/ofl/pixelifysans) is distributed under the [SIL Open Font License](https://github.com/Niu-D-Ocells/PelicanLauncher/blob/main/src/PelicanLauncher.App/Assets/Fonts/OFL.txt).

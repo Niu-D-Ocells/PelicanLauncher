@@ -33,7 +33,7 @@
           </StackPanel>
           <Button x:Name="LauncherVersion" HorizontalAlignment="Right" VerticalAlignment="Top"
                   Margin="10" FontSize="12" Padding="10,3" Click="CheckLauncherClick"
-                  ToolTip.Tip="Buscar actualizaciones del launcher"/>
+                  ToolTip.Tip="{DynamicResource L.CheckUpdates}"/>
         </Grid>
         <Border Grid.Row="1" Background="#9A4825" BorderThickness="0,3,0,0" BorderBrush="#59251A"
                 BoxShadow="inset 0 3 0 0 #E78B41" Padding="12,9,12,10">
@@ -41,23 +41,26 @@
             <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
                       IsEnabled="{Binding !IsBusy}" HorizontalAlignment="Stretch"
                       Background="#FFEDBF" BorderBrush="#552311" BorderThickness="2" CornerRadius="4"
-                      Foreground="#582811" FontWeight="SemiBold" PlaceholderText="Selecciona perfil">
+                      Foreground="#582811" FontWeight="SemiBold" PlaceholderText="{DynamicResource L.SelectProfile}">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="models:ServerProfileConfig">
-                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                  <Grid>
+                    <TextBlock Text="{DynamicResource L.PreviewName}" IsVisible="{Binding IsPreview}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Name}" IsVisible="{Binding !IsPreview}" TextTrimming="CharacterEllipsis"/>
+                  </Grid>
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-            <Button Grid.Column="1" Margin="6,0" Content="+" FontSize="17" Padding="12,2" ToolTip.Tip="Añadir perfil"
+            <Button Grid.Column="1" Margin="6,0" Content="+" FontSize="17" Padding="12,2" ToolTip.Tip="{DynamicResource L.AddProfile}"
                     Command="{Binding ToggleAddProfilePanelCommand}"/>
             <Border Grid.Column="2" Margin="10,0" Background="{Binding SmapiBadgeBackground}"
                     BorderBrush="#562918" BorderThickness="2" CornerRadius="4" Padding="9,4" VerticalAlignment="Center">
               <TextBlock Text="{Binding SmapiStatusText}" Foreground="#FFFFE0" FontWeight="SemiBold" FontSize="12"/>
             </Border>
-            <Button Grid.Column="3" Content="Refrescar" ToolTip.Tip="Volver a comprobar los mods"
+            <Button Grid.Column="3" Content="{DynamicResource L.Refresh}" ToolTip.Tip="{DynamicResource L.RefreshHint}"
                     Command="{Binding RefreshCommand}"/>
-            <Button Grid.Column="4" Margin="8,0,0,0" Content="Ajustes"
-                    ToolTip.Tip="Ruta del juego e identidad" Command="{Binding ToggleSettingsDrawerCommand}"/>
+            <Button Grid.Column="4" Margin="8,0,0,0" Content="{DynamicResource L.Settings}"
+                    ToolTip.Tip="{DynamicResource L.SettingsHint}" Command="{Binding ToggleSettingsDrawerCommand}"/>
           </Grid>
         </Border>
       </Grid>
@@ -74,7 +77,7 @@
               Padding="12,10">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="2" Margin="0,0,12,0" VerticalAlignment="Center">
-            <TextBlock Text="Selecciona la carpeta del juego con SMAPI"
+            <TextBlock Text="{DynamicResource L.SelectGameWithSmapi}"
                        FontSize="12"
                        FontWeight="SemiBold"
                        Foreground="#6A2614" />
@@ -84,9 +87,9 @@
                        TextTrimming="CharacterEllipsis" />
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-            <Button Classes="ghost" Content="Seleccionar carpeta" Click="OnSelectGameFolderClick" />
+            <Button Classes="ghost" Content="{DynamicResource L.SelectFolder}" Click="OnSelectGameFolderClick" />
             <Button Classes="honey"
-                    Content="Instalar SMAPI"
+                    Content="{DynamicResource L.InstallSmapi}"
                     IsVisible="{Binding ShowInstallSmapiLink}"
                     Command="{Binding OpenInstallSmapiCommand}" />
           </StackPanel>
@@ -96,16 +99,16 @@
       <!-- Panel añadir perfil -->
       <Border Classes="card" IsVisible="{Binding IsAddProfilePanelOpen}" BorderBrush="#6B5038">
         <Grid ColumnDefinitions="190,*,Auto">
-          <TextBox Watermark="Nombre del servidor"
+          <TextBox Watermark="{DynamicResource L.ServerName}"
                    Text="{Binding NewProfileName}"
                    Margin="0,0,8,0" />
           <TextBox Grid.Column="1"
-                   Watermark="URL https://.../modpack.json o ruta local"
+                   Watermark="{DynamicResource L.ManifestLocation}"
                    Text="{Binding NewProfileManifestSource}"
                    Margin="0,0,8,0" />
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
-            <Button Classes="honey" Content="Añadir" Command="{Binding AddProfileCommand}" />
-            <Button Classes="ghost" Content="Cerrar" Command="{Binding ToggleAddProfilePanelCommand}" />
+            <Button Classes="honey" Content="{DynamicResource L.Add}" Command="{Binding AddProfileCommand}" />
+            <Button Classes="ghost" Content="{DynamicResource L.Close}" Command="{Binding ToggleAddProfilePanelCommand}" />
           </StackPanel>
         </Grid>
       </Border>
@@ -114,17 +117,26 @@
       <Border Classes="card" IsVisible="{Binding IsSettingsDrawerOpen}" BorderBrush="#6B5038">
         <StackPanel Spacing="10">
           <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource L.Language}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+            <ComboBox Grid.Column="1" x:Name="LanguagePicker" Width="200" Background="#FFF1CE"
+                      BorderBrush="#703919" BorderThickness="2">
+              <ComboBoxItem Content="{DynamicResource L.SystemLanguage}"/>
+              <ComboBoxItem Content="English"/>
+              <ComboBoxItem Content="Español"/>
+            </ComboBox>
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto">
             <StackPanel Spacing="2" Margin="0,0,12,0">
-              <TextBlock Text="Carpeta de Stardew Valley" FontSize="11" FontWeight="SemiBold" Foreground="#633419" />
+              <TextBlock Text="{DynamicResource L.GameFolder}" FontSize="11" FontWeight="SemiBold" Foreground="#633419" />
               <TextBlock Text="{Binding GameDirectoryText}" FontSize="11" Foreground="#794728" TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{Binding ServerAddressDisplay, StringFormat='Dirección sugerida: {0}'}"
+              <TextBlock Text="{Binding ServerAddressDisplay}"
                          IsVisible="{Binding HasServerAddress}"
                          FontSize="11"
                          Foreground="#366322" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-              <Button Classes="ghost" Content="Cambiar..." Click="OnSelectGameFolderClick" />
-              <Button Classes="ghost" Content="Abrir perfil" Command="{Binding OpenProfileFolderCommand}" />
+              <Button Classes="ghost" Content="{DynamicResource L.ChangeFolder}" Click="OnSelectGameFolderClick" />
+              <Button Classes="ghost" Content="{DynamicResource L.OpenProfile}" Command="{Binding OpenProfileFolderCommand}" />
             </StackPanel>
           </Grid>
 
@@ -132,16 +144,16 @@
 
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel Spacing="2" Margin="0,0,12,0">
-              <TextBlock Text="Identidad del dispositivo (device_key.json)" FontSize="11" FontWeight="SemiBold" Foreground="#633419" />
+              <TextBlock Text="{DynamicResource L.DeviceIdentity}" FontSize="11" FontWeight="SemiBold" Foreground="#633419" />
               <TextBlock Text="{Binding DeviceFingerprintDisplay}"
                          FontSize="12"
                          FontFamily="monospace"
                          Foreground="#713518" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-              <Button Classes="ghost" Content="Copiar" IsEnabled="{Binding HasDeviceKey}" Click="OnCopyFingerprintClick" />
-              <Button Classes="ghost" Content="Exportar" IsEnabled="{Binding HasDeviceKey}" Click="OnExportKeyClick" />
-              <Button Classes="ghost" Content="Importar" Click="OnImportKeyClick" />
+              <Button Classes="ghost" Content="{DynamicResource L.Copy}" IsEnabled="{Binding HasDeviceKey}" Click="OnCopyFingerprintClick" />
+              <Button Classes="ghost" Content="{DynamicResource L.Export}" IsEnabled="{Binding HasDeviceKey}" Click="OnExportKeyClick" />
+              <Button Classes="ghost" Content="{DynamicResource L.Import}" Click="OnImportKeyClick" />
             </StackPanel>
           </Grid>
 
@@ -169,7 +181,7 @@
                    Margin="0,0,10,0"
                    RenderOptions.BitmapInterpolationMode="None" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-              <TextBlock Text="Mods del servidor" FontFamily="{StaticResource Pixel}"
+              <TextBlock Text="{DynamicResource L.ServerMods}" FontFamily="{StaticResource Pixel}"
                          FontSize="21"
                          FontWeight="SemiBold"
                          Foreground="#632F16" />
@@ -182,14 +194,14 @@
 
             <Button Grid.Column="2"
                     Classes="honey"
-                    Content="Actualizar mods"
+                    Content="{DynamicResource L.UpdateMods}"
                     IsVisible="{Binding HasAutoUpdatesPending}"
                     IsEnabled="{Binding !IsBusy}"
                     Margin="0,0,8,0"
                     Command="{Binding UpdateProprietaryModsCommand}" />
             <Button Grid.Column="3"
                     Classes="ghost"
-                    Content="Importar ZIP"
+                    Content="{DynamicResource L.ImportZip}"
                     Click="OnImportZipClick" />
           </Grid>
         </Border>
@@ -207,7 +219,7 @@
                     <CheckBox IsVisible="{Binding IsOptional}"
                               IsChecked="{Binding IsOptionalEnabled, Mode=TwoWay}"
                               IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).IsBusy}"
-                              ToolTip.Tip="Activar mod opcional en este perfil"
+                              ToolTip.Tip="{DynamicResource L.EnableOptional}"
                               Margin="0,0,8,0"
                               VerticalAlignment="Center" />
                     <Image Source="{Binding ModIcon}" IsVisible="{Binding IsRequired}" Width="24" Height="24" Margin="0,0,10,0" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" />
@@ -218,7 +230,7 @@
                                  FontWeight="SemiBold"
                                  Foreground="#552816"
                                  TextTrimming="CharacterEllipsis" />
-                      <TextBlock Text="Opcional"
+                      <TextBlock Text="{DynamicResource L.Optional}"
                                  IsVisible="{Binding IsOptional}"
                                  FontSize="12"
                                  Foreground="#7D472A"
@@ -248,7 +260,7 @@
 
                     <StackPanel Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center">
                       <Button Classes="ghost"
-                              Content="Descargar ↗"
+                              Content="{DynamicResource L.Download}"
                               FontSize="11"
                               Padding="10,3"
                               IsVisible="{Binding ShowDownloadButton}"
@@ -283,7 +295,7 @@
                      Margin="0,0,10,0"
                      RenderOptions.BitmapInterpolationMode="None" />
               <TextBlock Grid.Column="1"
-                         Text="Suelta aquí los ZIP para instalar los mods en este perfil."
+                         Text="{DynamicResource L.DropHint}"
                          FontSize="12"
                          Foreground="#794728"
                          VerticalAlignment="Center" />
@@ -327,15 +339,15 @@
               BoxShadow="0 6 0 0 #512312">
         <Border Classes="card" Padding="22,20">
           <StackPanel Spacing="14">
-            <TextBlock Text="Nueva versión del launcher" FontFamily="{StaticResource Pixel}"
+            <TextBlock Text="{DynamicResource L.UpdateTitle}" FontFamily="{StaticResource Pixel}"
                        FontSize="26" FontWeight="Bold" Foreground="#652D17"/>
             <TextBlock x:Name="OfferText" FontWeight="SemiBold" TextWrapping="Wrap"/>
             <TextBlock x:Name="UpdateHint" TextWrapping="Wrap"/>
             <ProgressBar x:Name="DownloadProgress" Height="10" IsVisible="False" Maximum="100"/>
             <StackPanel x:Name="UpdateActions" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-              <Button Content="Ver cambios" Click="ReleaseNotesClick"/>
-              <Button x:Name="LaterButton" Content="Ahora no" Click="LaterClick"/>
-              <Button Classes="honey" Content="Actualizar y reiniciar" Click="InstallLauncherClick"/>
+              <Button Content="{DynamicResource L.ViewChanges}" Click="ReleaseNotesClick"/>
+              <Button x:Name="LaterButton" Content="{DynamicResource L.NotNow}" Click="LaterClick"/>
+              <Button Classes="honey" Content="{DynamicResource L.UpdateRestart}" Click="InstallLauncherClick"/>
             </StackPanel>
           </StackPanel>
         </Border>

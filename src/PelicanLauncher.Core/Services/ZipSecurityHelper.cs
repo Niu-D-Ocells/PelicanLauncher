@@ -1,3 +1,4 @@
+using static PelicanLauncher.Core.Localization.Strings;
 using System.IO.Compression;
 
 namespace PelicanLauncher.Core.Services;
@@ -8,7 +9,7 @@ public static class ZipSecurityHelper
     {
         if (string.IsNullOrWhiteSpace(zipFilePath) || !File.Exists(zipFilePath))
         {
-            throw new FileNotFoundException($"No se encontró el archivo ZIP '{zipFilePath}'.", zipFilePath);
+            throw new FileNotFoundException(T("ZipNotFound", zipFilePath), zipFilePath);
         }
 
         using var archive = ZipFile.OpenRead(zipFilePath);
@@ -20,7 +21,7 @@ public static class ZipSecurityHelper
         ArgumentNullException.ThrowIfNull(archive);
         if (string.IsNullOrWhiteSpace(destinationDirectory))
         {
-            throw new ArgumentException("El directorio destino no puede estar vacío.", nameof(destinationDirectory));
+            throw new ArgumentException(T("EmptyDestination"), nameof(destinationDirectory));
         }
 
         Directory.CreateDirectory(destinationDirectory);
@@ -42,7 +43,7 @@ public static class ZipSecurityHelper
 
             if (Path.IsPathRooted(normalizedEntryName))
             {
-                throw new InvalidDataException($"Entrada ZIP no permitida (ruta absoluta): '{entry.FullName}'.");
+                throw new InvalidDataException(T("AbsoluteZipPath", entry.FullName));
             }
 
             var destinationPath = Path.GetFullPath(Path.Combine(fullDestRoot, normalizedEntryName));
@@ -52,7 +53,7 @@ public static class ZipSecurityHelper
 
             if (!destinationPath.StartsWith(fullDestRoot, comparison))
             {
-                throw new InvalidDataException($"Intento de Zip Slip detectado en la entrada: '{entry.FullName}'.");
+                throw new InvalidDataException(T("ZipTraversal", entry.FullName));
             }
 
             if (string.IsNullOrEmpty(entry.Name))

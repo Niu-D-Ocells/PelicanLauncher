@@ -1,3 +1,4 @@
+using static PelicanLauncher.Core.Localization.Strings;
 using System.Security.Cryptography;
 using PelicanLauncher.Core.Models;
 
@@ -37,12 +38,12 @@ public sealed class ProprietaryModUpdater
         ArgumentNullException.ThrowIfNull(entry);
         if (entry.Managed != ModManagementKind.Auto)
         {
-            throw new InvalidOperationException($"El mod '{entry.Id}' no está configurado como actualización automática.");
+            throw new InvalidOperationException(T("NotAutomatic", entry.Id));
         }
 
         if (string.IsNullOrWhiteSpace(entry.DownloadUrl))
         {
-            throw new InvalidOperationException($"El mod '{entry.Id}' no tiene 'downloadUrl' en el manifiesto.");
+            throw new InvalidOperationException(T("MissingUrl", entry.Id));
         }
 
         var tempZip = Path.Combine(Path.GetTempPath(), $"p4e-mod-{Guid.NewGuid():N}.zip");
@@ -66,7 +67,7 @@ public sealed class ProprietaryModUpdater
         ArgumentNullException.ThrowIfNull(entry);
         if (string.IsNullOrWhiteSpace(zipFilePath) || !File.Exists(zipFilePath))
         {
-            throw new FileNotFoundException($"No se encontró el paquete ZIP '{zipFilePath}'.", zipFilePath);
+            throw new FileNotFoundException(T("PackageNotFound", zipFilePath), zipFilePath);
         }
 
         if (!string.IsNullOrWhiteSpace(entry.Sha256))
@@ -76,7 +77,7 @@ public sealed class ProprietaryModUpdater
             if (!string.Equals(actualHash, expectedHash, StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidDataException(
-                    $"Fallo de verificación SHA-256 para '{entry.Id}': esperado {expectedHash}, obtenido {actualHash}.");
+                    T("ModDigestError", entry.Id, expectedHash, actualHash));
             }
         }
 
@@ -98,13 +99,13 @@ public sealed class ProprietaryModUpdater
             if (matchedSource == null)
             {
                 throw new InvalidDataException(
-                    $"El ZIP descargado no contiene ningún manifest.json para '{entry.Id}'.");
+                    T("WrongMod", entry.Id));
             }
 
             if (!string.Equals(matchedSource.Version.Trim(), entry.Version.Trim(), StringComparison.Ordinal))
             {
                 throw new InvalidDataException(
-                    $"El ZIP contiene la versión '{matchedSource.Version}' de '{entry.Id}', pero el manifiesto exige '{entry.Version}'.");
+                    T("WrongModVersion", matchedSource.Version, entry.Id, entry.Version));
             }
 
             var existingMatches = SmapiManifestScanner.Scan(profileModsPath)

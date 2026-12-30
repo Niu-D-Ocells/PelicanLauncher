@@ -1,3 +1,4 @@
+using static PelicanLauncher.Core.Localization.Strings;
 using System.Diagnostics;
 using System.Reflection;
 using Avalonia.Interactivity;
@@ -17,17 +18,17 @@ public partial class MainWindow
 
     private async void OnLauncherOpened(object? sender, EventArgs e)
     {
-        LauncherVersion.Content = $"Launcher {_version}  ↻";
+        LauncherVersion.Content = T("LauncherVersion", _version);
         var args = Environment.GetCommandLineArgs().Skip(1).ToArray();
         if (args is ["--updated", var id, var process] && int.TryParse(process, out var pid))
         {
             await LauncherInstall.ConfirmStartupAsync(id, pid);
-            LauncherVersion.Content = $"Actualizado · {_version}";
+            LauncherVersion.Content = T("Updated", _version);
             return;
         }
         if (args is ["--update-failed"])
         {
-            LauncherVersion.Content = "Falló la actualización · Reintentar";
+            LauncherVersion.Content = T("UpdateFailed");
             return;
         }
         await CheckLauncherAsync(false);
@@ -38,7 +39,7 @@ public partial class MainWindow
     private async Task CheckLauncherAsync(bool manual)
     {
         LauncherVersion.IsEnabled = false;
-        if (manual) LauncherVersion.Content = "Buscando versión…";
+        if (manual) LauncherVersion.Content = T("CheckingVersion");
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
@@ -46,12 +47,12 @@ public partial class MainWindow
             _offer = await _updates.CheckAsync(_version, OperatingSystem.IsWindows(), timeout.Token);
             if (_offer == null)
             {
-                if (manual) LauncherVersion.Content = $"Sin novedades · {_version}";
+                if (manual) LauncherVersion.Content = T("UpToDate", _version);
                 return;
             }
-            LauncherVersion.Content = $"Nueva versión · {_offer.Tag}";
-            OfferText.Text = $"PelicanLauncher {_version}  →  {_offer.Tag}  ·  {_offer.Bytes / 1048576d:F1} MB";
-            UpdateHint.Text = "El launcher se reiniciará. Tus perfiles y mods se conservarán.";
+            LauncherVersion.Content = T("NewVersion", _offer.Tag);
+            OfferText.Text = T("UpdateInfo", _version, _offer.Tag, _offer.Bytes / 1048576d);
+            UpdateHint.Text = T("RestartHint");
             if (ViewModel?.IsBusy == true) return;
             MainLayout.IsEnabled = false;
             UpdateOverlay.IsVisible = true;
@@ -60,7 +61,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             Debug.WriteLine(ex);
-            LauncherVersion.Content = $"Launcher {_version} · Reintentar";
+            LauncherVersion.Content = T("Retry", _version);
         }
         finally { LauncherVersion.IsEnabled = true; }
     }
@@ -87,7 +88,7 @@ public partial class MainWindow
         UpdateActions.IsEnabled = false;
         DownloadProgress.Value = 0;
         DownloadProgress.IsVisible = true;
-        UpdateHint.Text = "Descargando y verificando el launcher…";
+        UpdateHint.Text = T("Verifying");
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
@@ -101,8 +102,8 @@ public partial class MainWindow
         catch (Exception ex)
         {
             UpdateHint.Text = ex is UnauthorizedAccessException
-                ? "No hay permiso de escritura. Mueve el launcher a una carpeta propia."
-                : $"No se pudo actualizar. {ex.Message}";
+                ? T("NoWriteAccess")
+                : T("UpdateError", ErrorText(ex));
             DownloadProgress.IsVisible = false;
             UpdateActions.IsEnabled = true;
             _installing = false;

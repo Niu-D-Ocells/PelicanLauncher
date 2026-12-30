@@ -1,3 +1,4 @@
+using static PelicanLauncher.Core.Localization.Strings;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -13,11 +14,31 @@ public partial class MainWindow : Window
         InitializeComponent();
         SizeChanged += (_, _) => FitLandscape();
         Drawers.SizeChanged += (_, _) => FitLandscape();
+        Opened += (_, _) =>
+        {
+            LanguagePicker.SelectedIndex = ViewModel?.Language switch { "en" => 1, "es" => 2, _ => 0 };
+            LanguagePicker.SelectionChanged += OnLanguageChanged;
+        };
         Opened += OnLauncherOpened;
         Closing += (_, args) => args.Cancel = _installing;
         Closed += (_, _) => _lifetime.Cancel();
         ZipDropZone.AddHandler(DragDrop.DragOverEvent, OnZipDragOver);
         ZipDropZone.AddHandler(DragDrop.DropEvent, OnZipDrop);
+    }
+
+    private async void OnLanguageChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (ViewModel is not { } vm || LanguagePicker.SelectedIndex < 0) return;
+        var preference = LanguagePicker.SelectedIndex switch { 1 => "en", 2 => "es", _ => null };
+        if (preference == vm.Language) return;
+        if (!vm.TrySaveLanguage(preference))
+        {
+            LanguagePicker.SelectedIndex = vm.Language switch { "en" => 1, "es" => 2, _ => 0 };
+            return;
+        }
+        App.ApplyLanguage(preference);
+        LauncherVersion.Content = _offer == null ? T("LauncherVersion", _version) : T("NewVersion", _offer.Tag);
+        await vm.InitializeAsync();
     }
 
     private void FitLandscape()
@@ -37,7 +58,7 @@ public partial class MainWindow : Window
 
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Selecciona la carpeta de instalación de Stardew Valley",
+            Title = T("PickGame"),
             AllowMultiple = false
         });
 
@@ -57,11 +78,11 @@ public partial class MainWindow : Window
 
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Selecciona uno o varios archivos ZIP de mods",
+            Title = T("PickZip"),
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType("Archivos ZIP") { Patterns = ["*.zip"] }
+                new FilePickerFileType(T("ZipFiles")) { Patterns = ["*.zip"] }
             ]
         });
 
@@ -121,7 +142,7 @@ public partial class MainWindow : Window
         await Clipboard.SetTextAsync(shortFp);
         if (ViewModel != null)
         {
-            ViewModel.StatusMessage = $"Huella corta copiada: {shortFp}";
+            ViewModel.StatusMessage = T("CopiedFingerprint", shortFp);
         }
     }
 
@@ -134,7 +155,7 @@ public partial class MainWindow : Window
 
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Guardar copia de seguridad de device_key.json",
+            Title = T("BackupKey"),
             SuggestedFileName = "device_key.json",
             FileTypeChoices =
             [
@@ -158,7 +179,7 @@ public partial class MainWindow : Window
 
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Selecciona tu archivo device_key.json",
+            Title = T("PickKey"),
             AllowMultiple = false,
             FileTypeFilter =
             [

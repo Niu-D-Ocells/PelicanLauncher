@@ -9,7 +9,7 @@ trap 'rm -rf "$out"' EXIT
 for rid in linux-x64 win-x64; do
   dir="$out/$rid/PelicanLauncher"
   dotnet publish src/PelicanLauncher.App -c Release -r "$rid" --self-contained true -p:DebugType=None -o "$dir"
-  cp README.md "$dir/"
+  cp README.md README.es.md RELEASE_NOTES.md "$dir/"
   cp src/PelicanLauncher.App/Assets/Fonts/OFL.txt "$dir/PixelifySans-OFL.txt"
   name="PelicanLauncher.$version.$rid"
   if [[ $rid == win-x64 ]]; then

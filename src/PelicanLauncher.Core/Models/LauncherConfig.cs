@@ -7,6 +7,9 @@ public sealed class LauncherConfig
     [JsonPropertyName("schemaVersion")]
     public int SchemaVersion { get; set; } = 1;
 
+    [JsonPropertyName("language")]
+    public string? Language { get; set; }
+
     [JsonPropertyName("gameDirectory")]
     public string? GameDirectory { get; set; }
 
@@ -21,6 +24,9 @@ public sealed class ServerProfileConfig
 {
     [JsonPropertyName("id")]
     public string Id { get; set; } = string.Empty;
+
+    [JsonIgnore]
+    public bool IsPreview => Id == "pelican-preview";
 
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;

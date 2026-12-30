@@ -1,3 +1,4 @@
+using static PelicanLauncher.Core.Localization.Strings;
 using System.Formats.Tar;
 using System.IO.Compression;
 using System.Net;
@@ -32,7 +33,7 @@ public sealed class LauncherUpdates(HttpClient http)
         var tag = release.GetProperty("tag_name").GetString() ?? "";
         if (!Regex.IsMatch(tag, @"\Av?[0-9]+\.[0-9]+\.[0-9]+\z") ||
             !Version.TryParse(tag.TrimStart('v'), out var next))
-            throw new InvalidDataException("Etiqueta de versión desconocida.");
+            throw new InvalidDataException(T("BadTag"));
         var installed = Version.Parse(current.Split('-', '+')[0]);
         if (next < installed || (next == installed && !current.Split('+')[0].Contains('-'))) return null;
 
@@ -44,10 +45,10 @@ public sealed class LauncherUpdates(HttpClient http)
             var size = asset.GetProperty("size").GetInt64();
             if (size is <= 0 or > MaxBytes || !asset.TryGetProperty("digest", out var digest) ||
                 digest.GetString() is not { } hash || !Regex.IsMatch(hash, @"\Asha256:[a-fA-F0-9]{64}\z"))
-                throw new InvalidDataException("Paquete sin tamaño o SHA-256 válido.");
+                throw new InvalidDataException(T("MissingDigest"));
             return new LauncherRelease(tag, file, size, hash[7..]);
         }
-        throw new InvalidDataException("La versión aún no tiene paquete para este sistema.");
+        throw new InvalidDataException(T("NoPlatformPackage"));
     }
 
     // Only the explicit confirmation action calls this method.
@@ -70,24 +71,24 @@ public sealed class LauncherUpdates(HttpClient http)
                 int count;
                 while ((count = await input.ReadAsync(buffer, token)) != 0)
                 {
-                    if (output.Position + count > release.Bytes) throw new InvalidDataException("Tamaño incorrecto.");
+                    if (output.Position + count > release.Bytes) throw new InvalidDataException(T("WrongSize"));
                     await output.WriteAsync(buffer.AsMemory(0, count), token);
                     progress?.Report(output.Position * 100d / release.Bytes);
                 }
-                if (output.Position != release.Bytes) throw new InvalidDataException("Descarga incompleta.");
+                if (output.Position != release.Bytes) throw new InvalidDataException(T("IncompleteDownload"));
             }
 
             return await Task.Run(() =>
             {
                 if (!release.Sha256.Equals(ProprietaryModUpdater.ComputeSha256Hex(archive), StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("La verificación SHA-256 ha fallado.");
+                    throw new InvalidDataException(T("BadDigest"));
                 var folder = Path.Combine(stage, "PelicanLauncher");
                 var windows = release.FileName.EndsWith(".zip", StringComparison.Ordinal);
                 if (windows)
                 {
                     using var zip = ZipFile.OpenRead(archive);
                     if (zip.Entries.Sum(e => e.Length) > MaxBytes * 2)
-                        throw new InvalidDataException("Paquete demasiado grande.");
+                        throw new InvalidDataException(T("TooLarge"));
                     ZipSecurityHelper.ExtractArchiveSafely(zip, stage);
                 }
                 else
@@ -103,7 +104,7 @@ public sealed class LauncherUpdates(HttpClient http)
                         if (entry.EntryType is not (TarEntryType.RegularFile or TarEntryType.V7RegularFile) ||
                             !path.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
                             entry.Length > MaxBytes * 2 - total)
-                            throw new InvalidDataException("Contenido de paquete no válido.");
+                            throw new InvalidDataException(T("InvalidContents"));
                         total += entry.Length;
                         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                         entry.ExtractToFile(path, false);
@@ -114,7 +115,7 @@ public sealed class LauncherUpdates(HttpClient http)
                 var dll = Path.Combine(folder, "PelicanLauncher.App.dll");
                 if (!File.Exists(app) || !File.Exists(dll) ||
                     System.Diagnostics.FileVersionInfo.GetVersionInfo(dll).ProductVersion?.Split('+')[0] != release.Tag.TrimStart('v'))
-                    throw new InvalidDataException("El paquete no contiene la versión anunciada.");
+                    throw new InvalidDataException(T("WrongPackageVersion"));
                 if (!OperatingSystem.IsWindows() && !windows)
                     File.SetUnixFileMode(app, File.GetUnixFileMode(app) | UnixFileMode.UserExecute);
                 token.ThrowIfCancellationRequested();

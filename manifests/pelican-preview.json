@@ -10,11 +10,11 @@
     {
       "id": "Pelican4Ever.SVRTMP",
       "name": "Pelican 4Ever",
-      "version": "0.7.4",
+      "version": "0.7.5",
       "managed": "auto",
       "required": true,
-      "downloadUrl": "https://github.com/Niu-D-Ocells/Pelican4Ever/releases/download/0.7.4/Pelican4Ever.0.7.4.zip",
-      "sha256": "9be9588cca2a3b83cacac372457d7a9e00ee935d1d6b59618723e8e42daca96a",
+      "downloadUrl": "https://github.com/Niu-D-Ocells/Pelican4Ever/releases/download/0.7.5/Pelican4Ever.0.7.5.zip",
+      "sha256": "1797292a6c733f9fdc5d785a7d8d8796c6a99b26f8d19d7cf76a2a46175d39a2",
       "preservePaths": [
         "data/device_key.json",
         "config.json"

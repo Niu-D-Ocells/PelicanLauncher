@@ -13,8 +13,8 @@
       "version": "0.7.5",
       "managed": "auto",
       "required": true,
-      "downloadUrl": "https://github.com/Niu-D-Ocells/Pelican4Ever/releases/download/0.7.5/Pelican4Ever.0.7.5.zip",
-      "sha256": "1797292a6c733f9fdc5d785a7d8d8796c6a99b26f8d19d7cf76a2a46175d39a2",
+      "downloadUrl": "https://github.com/Niu-D-Ocells/Pelican4Ever/releases/download/0.7.5/Pelican4Ever.0.7.5-r2.zip",
+      "sha256": "51749c824cf72f7e089e88b2f43575791c2be246eebecf12e268c56f606b02b5",
       "preservePaths": [
         "data/device_key.json",
         "config.json"
